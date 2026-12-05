@@ -1,6 +1,6 @@
 # Nginx edge for SocialMediaWeb
 
-The running Docker stack uses Nginx **1.30.6** as its public entry point. The application URL is unchanged: **https://localhost:8443**. HTTP on port 8080 redirects to HTTPS with status 308.
+The running Docker stack uses Nginx **1.30.8** as its public entry point. The application URL is unchanged: **https://localhost:8443**. HTTP on port 8080 redirects to HTTPS with status 308.
 
 ```text
 Browser → Nginx :8443

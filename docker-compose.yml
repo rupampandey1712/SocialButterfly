@@ -64,7 +64,7 @@ services:
       - sqlserver-data:/var/opt/mssql
 
   azurite:
-    image: mcr.microsoft.com/azure-storage/azurite:3.35.0
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
     restart: unless-stopped
     command: azurite -L --loose --skipApiVersionCheck --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --location /data
     ports:

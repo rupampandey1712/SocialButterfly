@@ -22,12 +22,12 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Security.Claims;
 
-var builder = WebApplication.CreateBuilder(args);
+// The web root is host configuration: set it here, not later through builder.WebHost.
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, WebRootPath = "wwwroot" });
 
 // Add Aspire service defaults (OpenTelemetry, health checks, resilience)
 builder.AddServiceDefaults();
 
-builder.WebHost.UseWebRoot("wwwroot");
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 80 * 1024 * 1024);
 
 builder.Services.Configure<FormOptions>(options =>
@@ -49,7 +49,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddHttpContextAccessor();
 
 // Azure Blob Storage (Azurite in dev, Azure in prod)
-builder.AddAzureBlobClient("blobs");
+builder.AddAzureBlobServiceClient("blobs");
 
 // Azure Service Bus (Emulator in dev, Azure in prod)
 builder.AddAzureServiceBusClient("servicebus");

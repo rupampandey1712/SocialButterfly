@@ -189,7 +189,7 @@ The Azure Functions host and Durable Task extension rely on `AzureWebJobsStorage
 - **Blob Leases (Blob Storage)**: Used to coordinate worker instance leadership and partition management.
 
 ### Local Emulation with Azurite
-- **Image**: `mcr.microsoft.com/azure-storage/azurite:3.35.0`
+- **Image**: `mcr.microsoft.com/azure-storage/azurite:3.38.0`
 - **Command**: `azurite -L --loose --skipApiVersionCheck --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --location /data`
 - **Mapped Ports**:
   - `10000`: Blob service.
@@ -283,7 +283,7 @@ The stack defined in [docker-compose.yml](file:///D:/Dot%20Net/SocialMediaWeb/do
 | Service Name | Base Image | Internal Port | Host Port | Role |
 | :--- | :--- | :--- | :--- | :--- |
 | `sqlserver` | `mcr.microsoft.com/mssql/server:2022-latest` | 1433 | `1433` | Relational storage for users, posts, chats, and comments. |
-| `azurite` | `mcr.microsoft.com/azure-storage/azurite:3.35.0` | 10000, 10001, 10002 | `10000-10002` | Emulates Azure Blob, Queue, and Table storage. |
+| `azurite` | `mcr.microsoft.com/azure-storage/azurite:3.38.0` | 10000, 10001, 10002 | `10000-10002` | Emulates Azure Blob, Queue, and Table storage. |
 | `servicebus` | `mcr.microsoft.com/azure-messaging/servicebus-emulator:latest` | 5672, 5300 | `5672, 5300` | Emulates Azure Service Bus AMQP queue broker. |
 | `app` | Built from `./Dockerfile` (.NET 10 + React) | 8080 | `8080` | Combined web application hosting both frontend UI and backend API. |
 | `chat-functions`| Built from `./Backend/SocialMediaWeb.ChatFunctions/Dockerfile` | - | - | Background Azure Functions worker processing chat queues. |

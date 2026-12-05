@@ -12,7 +12,7 @@ RUN npm ci
 COPY Frontend/ ./
 RUN npm run build
 
-FROM nginx:1.30.6-alpine AS nginx
+FROM nginx:1.30.8-alpine AS nginx
 COPY --from=frontend-build /src/Frontend/dist/ /usr/share/nginx/html/
 COPY infra/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY infra/nginx/proxy.conf /etc/nginx/socialmedia-proxy.conf
