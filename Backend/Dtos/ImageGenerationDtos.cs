@@ -39,6 +39,8 @@ namespace SocialMediaWeb.Dtos
     public class ImageStudioStatusDto
     {
         public bool Online { get; set; }
+        /// <summary>"comfyui" or "nim".</summary>
+        public string Provider { get; set; } = "comfyui";
         public int ActiveJobs { get; set; }
         public int RemainingToday { get; set; }
         public string[] Styles { get; set; } = Array.Empty<string>();

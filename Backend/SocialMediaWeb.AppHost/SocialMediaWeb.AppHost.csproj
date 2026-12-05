@@ -1,6 +1,5 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <Sdk Name="Aspire.AppHost.Sdk" Version="9.5.2" />
+<!-- Aspire 13: the AppHost SDK is the project SDK and brings Aspire.Hosting.AppHost itself. -->
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -8,18 +7,19 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsAspireHost>true</IsAspireHost>
+    <!-- Run with `dotnet run` as before; the optional Aspire CLI bundle is not used. -->
+    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.AppHost" Version="9.5.2" />
-    <PackageReference Include="Aspire.Hosting.Azure.Functions" Version="9.5.2-preview.1.25522.3" />
-    <PackageReference Include="Aspire.Hosting.Azure.ServiceBus" Version="9.5.2" />
-    <PackageReference Include="Aspire.Hosting.Azure.Storage" Version="9.5.2" />
-    <PackageReference Include="Aspire.Hosting.SqlServer" Version="9.5.2" />
+    <PackageReference Include="Aspire.Hosting.Azure.Functions" Version="13.6.5" />
+    <PackageReference Include="Aspire.Hosting.Azure.ServiceBus" Version="13.6.5" />
+    <PackageReference Include="Aspire.Hosting.Azure.Storage" Version="13.6.5" />
+    <PackageReference Include="Aspire.Hosting.SqlServer" Version="13.6.5" />
     <!-- Pin MessagePack to patched version to override vulnerable transitive dependency (GHSA-qhrr-8q5h-9q3h, fixed in 3.1.9) -->
     <PackageReference Include="MessagePack" Version="3.1.12" />
     <!-- Pin Pkcs to patched version to override vulnerable transitive dependency from Microsoft.Data.SqlClient (9.0.4) -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11">
       <PrivateAssets>all</PrivateAssets>

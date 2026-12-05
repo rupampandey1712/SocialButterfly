@@ -10,7 +10,7 @@
 }
 
 .followPop {
-  animation: followPop 360ms var(--ig-ease-spring);
+  animation: followPop 360ms var(--sb-ease-spring);
 }
 
 @keyframes followPop {
@@ -24,13 +24,13 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ig-blue);
+  color: var(--sb-blue);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.followLink.isFollowing { color: var(--ig-muted); }
+.followLink.isFollowing { color: var(--sb-muted); }
 
 .unfollowSheet {
   display: flex;
@@ -65,21 +65,21 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding-right: 40px;
-  border-bottom: 1px solid var(--ig-border-soft);
+  border-bottom: 1px solid var(--sb-border-soft);
 }
 
 .followModalTabs > button[role="tab"] {
   height: 48px;
   border: 0;
   background: none;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: color 200ms ease;
 }
 
-.followModalTabs > button.isActive { color: var(--ig-text); }
+.followModalTabs > button.isActive { color: var(--sb-text); }
 
 .followModalIndicator {
   position: absolute;
@@ -87,8 +87,8 @@
   left: 0;
   width: calc((100% - 40px) / 2);
   height: 2px;
-  background: var(--ig-text);
-  transition: transform 320ms var(--ig-ease-spring);
+  background: var(--sb-text);
+  transition: transform 320ms var(--sb-ease-spring);
 }
 
 .followModalClose {
@@ -104,8 +104,8 @@
   margin: 12px 16px 4px;
   padding: 0 12px;
   border-radius: 8px;
-  background: var(--ig-elevated);
-  color: var(--ig-muted);
+  background: var(--sb-elevated);
+  color: var(--sb-muted);
 }
 
 .followModalSearch input {
@@ -114,7 +114,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 14px;
 }
 
@@ -127,7 +127,7 @@
 
 .followModalEmpty {
   padding: 40px 24px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
   text-align: center;
 }
@@ -140,7 +140,7 @@
   transition: background 150ms ease;
 }
 
-.followRow:hover { background: var(--ig-surface-hover); }
+.followRow:hover { background: var(--sb-surface-hover); }
 
 .followRowUser {
   display: flex;
@@ -148,7 +148,7 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  color: var(--ig-text);
+  color: var(--sb-text);
 }
 
 .followRowUser > span {
@@ -160,7 +160,7 @@
 
 .followRowUser > span > span {
   overflow: hidden;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

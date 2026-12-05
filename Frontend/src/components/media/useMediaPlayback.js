@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { playback } from "../../utils/media";
 
-/** Tracks whether an element is mostly on screen (Instagram plays media at ~60% visibility). */
+/** Tracks whether an element is mostly on screen (media plays at ~60% visibility). */
 export function useInView(ref, threshold = 0.6) {
   const [inView, setInView] = useState(false);
 

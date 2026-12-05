@@ -144,8 +144,16 @@ public class ImageGenerationTests
 
         var job = context.GeneratedImages.Single();
         Assert.Equal(GeneratedImageStatus.Succeeded, job.Status);
-        Assert.Equal("ai-images/ai-9.png", job.ImagePath);
-        Assert.Equal(FakeComfy.Png, blob.Bytes);
+        Assert.Equal("ai-images/labelled-ai-9.png", job.ImagePath);
+        using var result = new ImageMagick.MagickImage(blob.Bytes!);
+        Assert.Contains("socialbutterfly:image:9", result.Comment);
+        Assert.True(result.Height > 128);
+        using var pixels = result.GetPixels();
+        Assert.Contains(pixels, pixel => pixel.Y >= 128 && pixel.GetChannel(0) > 200);
+        var studio = new ImageGenerationService(context, new RecordingBus(), blob);
+        var sharedPost = await studio.ShareAsPostAsync(job.Id, 1, "Shared from Studio");
+        Assert.Equal(job.ImagePath, (await context.Posts.FindAsync(sharedPost))!.ImagePath);
+        Assert.Equal(ImageMagick.MagickFormat.Png, result.Format);
         Assert.Contains("a koi pond, professional photograph", comfyServer.QueuedPrompt);
         Assert.Contains("\"seed\":123", comfyServer.QueuedPrompt);
 
@@ -204,7 +212,12 @@ public class ImageGenerationTests
     /// <summary>Minimal stand-in for ComfyUI's /system_stats, /prompt, /history and /view endpoints.</summary>
     private sealed class FakeComfy : HttpMessageHandler
     {
-        public static readonly byte[] Png = { 0x89, 0x50, 0x4E, 0x47, 1, 2, 3 };
+        public static byte[] Png {
+            get {
+                using var image = new ImageMagick.MagickImage(ImageMagick.MagickColors.Blue, 256, 128);
+                return image.ToByteArray(ImageMagick.MagickFormat.Png);
+            }
+        }
         public bool Offline { get; init; }
         public bool FailJob { get; init; }
         public string QueuedPrompt { get; private set; } = string.Empty;

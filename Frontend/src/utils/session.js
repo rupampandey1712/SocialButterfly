@@ -35,7 +35,7 @@ export function startSession(profile) {
   if (profile.theme) applyTheme(profile.theme);
 }
 
-function clearSession() {
+export function clearSession() {
   SESSION_KEYS.forEach((key) => sessionStorage.removeItem(key));
 }
 

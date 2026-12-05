@@ -19,8 +19,8 @@
   max-height: 100%;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--ig-surface);
-  animation: modalIn 260ms var(--ig-ease-spring) both;
+  background: var(--sb-surface);
+  animation: modalIn 260ms var(--sb-ease-spring) both;
 }
 
 .igModalBackdrop.isClosing .igModalPanel {
@@ -37,7 +37,7 @@
   background: none;
   color: #fff;
   cursor: pointer;
-  transition: transform 200ms var(--ig-ease-spring);
+  transition: transform 200ms var(--sb-ease-spring);
 }
 
 .igModalClose:hover { transform: rotate(90deg) scale(1.1); }

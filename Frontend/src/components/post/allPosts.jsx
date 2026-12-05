@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircleOutlineRounded } from "@mui/icons-material";
 import PostCard from "./PostCard";
-import { fetchFeed, POST_CREATED_EVENT } from "../../utils/posts";
+import { fetchFeed, fetchRecommended, POST_CREATED_EVENT } from "../../utils/posts";
 import { getCurrentUser } from "../../utils/session";
 import "./post.css";
 
@@ -21,7 +21,7 @@ export function PostSkeleton() {
   );
 }
 
-export default function AllPost() {
+export default function AllPost({ mode = "recent" }) {
   const { id: viewerId } = getCurrentUser();
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,7 +37,7 @@ export default function AllPost() {
     loadingRef.current = true;
     setIsLoading(true);
     try {
-      const page = await fetchFeed(viewerId, postCountRef.current, pageSize);
+      const page = await (mode === "recommended" ? fetchRecommended : fetchFeed)(viewerId, postCountRef.current, pageSize);
       setPosts((prev) => {
         const seen = new Set(prev.map((p) => p.id));
         return [...prev, ...page.filter((p) => !seen.has(p.id))];
@@ -50,7 +50,7 @@ export default function AllPost() {
       loadingRef.current = false;
       setIsLoading(false);
     }
-  }, [viewerId]);
+  }, [viewerId, mode]);
 
   useEffect(() => {
     loadMore();
@@ -71,6 +71,7 @@ export default function AllPost() {
   // A post created from the nav's Create modal appears at the top immediately.
   useEffect(() => {
     const onCreated = (event) => {
+      if (mode === "recommended") return;
       const created = event.detail;
       if (!created?.id) return;
       const { id, name, image } = getCurrentUser();
@@ -91,7 +92,7 @@ export default function AllPost() {
     };
     window.addEventListener(POST_CREATED_EVENT, onCreated);
     return () => window.removeEventListener(POST_CREATED_EVENT, onCreated);
-  }, []);
+  }, [mode]);
 
   const updatePost = useCallback((updated) => {
     setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
@@ -107,8 +108,8 @@ export default function AllPost() {
         <div className="feedEmptyIcon">
           <CheckCircleOutlineRounded />
         </div>
-        <h3>No posts yet</h3>
-        <p>When people share photos and videos, they'll appear here. Tap Create to share the first one.</p>
+        <h3>{mode === "recommended" ? "No recommendations yet" : "No posts yet"}</h3>
+        <p>{mode === "recommended" ? "Follow creators and like posts to shape your recommendations. Switch to Latest to see all posts." : "When people share photos and videos, they'll appear here. Tap Create to share the first one."}</p>
       </div>
     );
   }

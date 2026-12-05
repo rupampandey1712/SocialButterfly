@@ -77,9 +77,7 @@ namespace SocialMediaWeb.Services.Classes
             if (user == null || user.IsDeleted)
                 return -1;
 
-            var post = await _context.Posts.FindAsync(postId);
-
-            if (post == null)
+            if (!await Audience.CanSeePostAsync(_context, postId, id))
                 return -1;
 
             var existingLike = await _context.Likes.FirstOrDefaultAsync(l => l.PostId == postId && l.UserId == id);
@@ -107,7 +105,7 @@ namespace SocialMediaWeb.Services.Classes
         public async Task<LikeToggleResultDto?> ToggleLikeAsync(int postId, int userId)
         {
             var userExists = await _context.Users.AnyAsync(u => u.Id == userId && !u.IsDeleted);
-            var postExists = await _context.Posts.AnyAsync(p => p.Id == postId);
+            var postExists = await Audience.CanSeePostAsync(_context, postId, userId);
             if (!userExists || !postExists)
                 return null;
 

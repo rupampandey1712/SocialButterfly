@@ -14,8 +14,7 @@ namespace SocialMediaWeb.Services.Interfaces
     }
 
     /// <summary>
-    /// Delivers a verification code. Locally this logs the message; in Azure, swap in
-    /// an Azure Communication Services Email/SMS implementation.
+    /// Delivers a verification code. Email uses configured SMTP (smtp4dev locally).
     /// </summary>
     public interface IVerificationSender
     {

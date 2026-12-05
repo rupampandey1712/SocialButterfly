@@ -15,11 +15,13 @@ namespace SocialMediaWeb.Controllers
     {
         private readonly IFriendService _friend;
         private readonly IBlobStorageService _blobStorage;
+        private readonly SocialMediaWeb.Models.ApplicationDbContext _db;
 
-        public FriendsController(IFriendService friend, IBlobStorageService blobStorage)
+        public FriendsController(IFriendService friend, IBlobStorageService blobStorage, SocialMediaWeb.Models.ApplicationDbContext db)
         {
             _friend = friend;
             _blobStorage = blobStorage;
+            _db = db;
         }
 
         [HttpPost]
@@ -98,6 +100,8 @@ namespace SocialMediaWeb.Controllers
         {
             try
             {
+                // Private accounts show their connections to friends only.
+                if (!await Audience.CanSeeContentOfAsync(_db, userId, User.GetUserId())) return Ok(Array.Empty<PostAuthorDto>());
                 // Project to public fields only: the service returns full User entities
                 // (password hash, email, phone), which must never be serialized.
                 var result = await _friend.GetFriends(userId);
@@ -132,8 +136,11 @@ namespace SocialMediaWeb.Controllers
         {
             try
             {
-                var friend = await _friend.GetMyFriends(userId);
-                return Ok(friend);
+                if (!await Audience.CanSeeContentOfAsync(_db, userId, User.GetUserId())) return Ok(Array.Empty<RequestDto>());
+                var friends = (await _friend.GetMyFriends(userId)).Value ?? [];
+                // Birthdays are private (see the privacy policy); never expose friends' dates of birth.
+                foreach (var friend in friends) friend.Dob = default;
+                return Ok(friends);
             }
             catch (Exception ex)
             {

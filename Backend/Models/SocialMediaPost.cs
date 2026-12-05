@@ -7,6 +7,7 @@ namespace SocialMediaWeb.Models
     {
         public int Id { get; set; }
         public string? ImagePath { get; set; }
+        [MaxLength(500)] public string? AltText { get; set; }
         public string? Descriprion { get; set; }
 
         [ForeignKey("User")]
@@ -24,6 +25,9 @@ namespace SocialMediaWeb.Models
 
         [MaxLength(120)]
         public string? MusicArtist { get; set; }
+
+        /// <summary>Set when a moderator removes the post. Hidden posts are visible only to administrators.</summary>
+        public DateTime? HiddenAt { get; set; }
 
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
 

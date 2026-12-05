@@ -8,7 +8,7 @@
 .settingsNav {
   flex: 0 0 280px;
   padding: 32px 16px;
-  border-right: 1px solid var(--ig-border-soft);
+  border-right: 1px solid var(--sb-border-soft);
 }
 
 .settingsNav h1 {
@@ -27,17 +27,17 @@
   border: 0;
   border-radius: 8px;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 14px;
   text-align: left;
   cursor: pointer;
   transition: background 160ms ease;
 }
 
-.settingsNavItem:hover { background: var(--ig-surface-hover); }
+.settingsNavItem:hover { background: var(--sb-surface-hover); }
 
 .settingsNavItem.isActive {
-  background: var(--ig-elevated);
+  background: var(--sb-elevated);
   font-weight: 600;
 }
 
@@ -49,15 +49,15 @@
   left: 0;
   width: 3px;
   border-radius: 2px;
-  background: var(--ig-gradient);
-  animation: checkIn 300ms var(--ig-ease-spring) both;
+  background: var(--sb-gradient);
+  animation: checkIn 300ms var(--sb-ease-spring) both;
 }
 
 .settingsContent {
   flex: 1;
   min-width: 0;
   padding: 40px 48px;
-  animation: stepIn 360ms var(--ig-ease) both;
+  animation: stepIn 360ms var(--sb-ease) both;
 }
 
 @keyframes stepIn {
@@ -80,7 +80,7 @@
 
 .settingsLead {
   margin: -8px 0 0;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
 }
 
@@ -90,7 +90,7 @@
   gap: 16px;
   padding: 16px;
   border-radius: 20px;
-  background: var(--ig-elevated);
+  background: var(--sb-elevated);
 }
 
 .settingsAvatarCard > div {
@@ -100,7 +100,7 @@
   font-size: 14px;
 }
 
-.settingsAvatarCard > div span { color: var(--ig-muted); }
+.settingsAvatarCard > div span { color: var(--sb-muted); }
 
 .settingsAvatar {
   padding: 0;
@@ -108,7 +108,7 @@
   border-radius: 50%;
   background: none;
   cursor: pointer;
-  transition: transform 260ms var(--ig-ease-spring);
+  transition: transform 260ms var(--sb-ease-spring);
 }
 
 .settingsAvatar:hover { transform: scale(1.06); }
@@ -134,10 +134,10 @@
 .settingsField textarea,
 .settingsInputWrap {
   width: 100%;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 12px;
-  background: var(--ig-surface);
-  color: var(--ig-text);
+  background: var(--sb-surface);
+  color: var(--sb-text);
   font-size: 14px;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -152,8 +152,8 @@
 .settingsField input:focus,
 .settingsField textarea:focus,
 .settingsInputWrap:focus-within {
-  border-color: var(--ig-muted);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-blue) 12%, transparent);
+  border-color: var(--sb-muted);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sb-blue) 12%, transparent);
 }
 
 .settingsInputWrap {
@@ -172,8 +172,8 @@
 .settingsInputWrap.is-invalid,
 .settingsInputWrap.is-taken { border-color: var(--social-danger); }
 
-.settingsOk { color: #2ecc71; animation: adornPop 320ms var(--ig-ease-spring); }
-.settingsBad { color: var(--social-danger); animation: adornPop 320ms var(--ig-ease-spring); }
+.settingsOk { color: #2ecc71; animation: adornPop 320ms var(--sb-ease-spring); }
+.settingsBad { color: var(--social-danger); animation: adornPop 320ms var(--sb-ease-spring); }
 
 @keyframes adornPop {
   from { opacity: 0; transform: scale(0.3) rotate(-30deg); }
@@ -181,7 +181,7 @@
 }
 
 .settingsField small {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
 }
 
@@ -198,7 +198,7 @@
   flex-direction: column;
   gap: 16px;
   padding: 20px;
-  border: 1px solid var(--ig-border-soft);
+  border: 1px solid var(--sb-border-soft);
   border-radius: 16px;
 }
 
@@ -219,7 +219,7 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  animation: checkIn 360ms var(--ig-ease-spring) both;
+  animation: checkIn 360ms var(--sb-ease-spring) both;
 }
 
 .settingsBadge.isVerified {
@@ -253,7 +253,7 @@
 }
 
 .settingsToggleRow small {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
 }
 
@@ -263,7 +263,7 @@
   width: 44px;
   height: 26px;
   border-radius: 13px;
-  background: var(--ig-elevated-hover);
+  background: var(--sb-elevated-hover);
   transition: background 220ms ease;
 }
 
@@ -272,7 +272,7 @@
   opacity: 0;
 }
 
-.settingsSwitch.isOn { background: var(--ig-text); }
+.settingsSwitch.isOn { background: var(--brand-primary); }
 
 .settingsSwitchThumb {
   position: absolute;
@@ -281,13 +281,13 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--ig-surface);
+  background: var(--sb-surface);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-  transition: transform 260ms var(--ig-ease-spring);
+  transition: transform 260ms var(--sb-ease-spring);
 }
 
 .settingsSwitch.isOn .settingsSwitchThumb { transform: translateX(18px); }
-.settingsSwitch input:focus-visible + .settingsSwitchThumb { outline: 2px solid var(--ig-blue); }
+.settingsSwitch input:focus-visible + .settingsSwitchThumb { outline: 2px solid var(--sb-blue); }
 
 /* ---------- Appearance ---------- */
 
@@ -302,16 +302,16 @@
   flex-direction: column;
   gap: 10px;
   padding: 10px;
-  border: 2px solid var(--ig-border-soft);
+  border: 2px solid var(--sb-border-soft);
   border-radius: 16px;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   cursor: pointer;
-  transition: border-color 200ms ease, transform 260ms var(--ig-ease-spring);
+  transition: border-color 200ms ease, transform 260ms var(--sb-ease-spring);
 }
 
 .themeCard:hover { transform: translateY(-3px); }
-.themeCard.isActive { border-color: var(--ig-blue); }
+.themeCard.isActive { border-color: var(--sb-blue); }
 
 .themePreview {
   display: flex;
@@ -346,7 +346,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
 }
 
 .themePreviewLine {
@@ -371,7 +371,7 @@
 }
 
 .themeLabel svg { font-size: 18px; }
-.themeCheck { margin-left: auto; color: var(--ig-blue); animation: checkIn 360ms var(--ig-ease-spring); }
+.themeCheck { margin-left: auto; color: var(--sb-blue); animation: checkIn 360ms var(--sb-ease-spring); }
 
 /* ---------- Verify modal ---------- */
 
@@ -391,7 +391,7 @@
 }
 
 .verifyModalBody p {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
 }
 
@@ -404,7 +404,7 @@
     overflow-x: auto;
     padding: 12px;
     border-right: 0;
-    border-bottom: 1px solid var(--ig-border-soft);
+    border-bottom: 1px solid var(--sb-border-soft);
   }
   .settingsNav h1 { display: none; }
   .settingsNavItem { flex-shrink: 0; width: auto; }
@@ -412,3 +412,95 @@
   .settingsContent { padding: 24px 16px; }
   .themeGrid { grid-template-columns: 1fr; }
 }
+
+/* Account privacy: info card and blocked accounts list. */
+.settingsInfoCard { gap: 4px; background: var(--brand-tint); border-color: transparent; }
+.settingsInfoCard p { margin: 0; color: var(--sb-text); font-size: 14px; line-height: 1.5; }
+.settingsSubheading { margin-top: 28px; }
+.settingsEmpty { margin: 0; color: var(--sb-muted); font-size: 14px; }
+.blockedList { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.blockedList li { display: flex; align-items: center; gap: 12px; }
+.blockedList strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+
+/* Sign-in & 2FA */
+.igButton.danger { background: var(--social-danger); }
+.igButton.danger:hover { background: color-mix(in srgb, var(--social-danger) 85%, #000); }
+
+.settingsCard h3 svg { vertical-align: -3px; margin-right: 4px; }
+
+.settingsError {
+  margin: 0;
+  color: var(--social-danger);
+  font-size: 13px;
+}
+
+.settingsLinkList {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settingsLinkRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--sb-border-soft);
+}
+
+.settingsLinkRow:first-child { border-top: 0; }
+.settingsLinkIcon { display: inline-flex; font-size: 22px; }
+.settingsLinkText { display: grid; flex: 1; min-width: 0; }
+.settingsLinkText small { overflow: hidden; color: var(--sb-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+
+.settingsLinkActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settingsInlineForm { display: grid; gap: 12px; }
+
+.settingsSteps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.settingsQr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.settingsQr img {
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+  padding: 8px;
+  border-radius: 12px;
+  background: #fff; /* QR codes need a light quiet zone in dark mode too. */
+}
+
+.settingsSecret {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+  user-select: all;
+}
+
+.settingsRecoveryCodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding-left: 24px;
+  font-size: 15px;
+}
+
+.settingsRecoveryCodes code { user-select: all; }

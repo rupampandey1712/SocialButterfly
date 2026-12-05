@@ -6,3 +6,7 @@ storage/
 
 # Local-only notes (test credentials)
 TEST_ACCOUNTS.local.md
+
+# Legacy local test uploads of unverified ownership; real uploads live in Blob Storage.
+Backend/wwwroot/Images/
+Backend/wwwroot/posts/

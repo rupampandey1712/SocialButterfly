@@ -1,14 +1,14 @@
 /** @type {import('tailwindcss').Config} */
 
-const withMT = require("@material-tailwind/react/utils/withMT");
+const colors = require("tailwindcss/colors");
 
-module.exports = withMT( {
+module.exports = {
   content: [ 
   "./src/**/*.{js,jsx,ts,tsx}",
 ],
 theme: {
-extend: {},
+extend: { colors: { "blue-gray": colors.slate, "light-blue": colors.sky, "deep-orange": colors.orange, "deep-purple": colors.violet } },
 },
 plugins: [],
-})
+};
 

@@ -30,11 +30,11 @@ $content += Add-Paragraph 'Local image ID: sha256:d168aa28a2a5e74ec09eb7a138256c
 $content += Add-Paragraph 'Application address: http://localhost:8080'
 $content += Add-Paragraph 'Core Compose services: app and sqlserver'
 $content += Add-Paragraph 'Persistent upload volumes: app-images and app-posts'
-$content += Add-Paragraph 'Optional service: genai profile using gRPC port 50051'
+$content += Add-Paragraph 'Optional writing assistants: Microsoft Agent Framework inside the app service'
 $content += Add-Paragraph 'The repository configuration, local cleanup, combined build, and smoke test are complete. The Docker Hub latest tag is ready for publication after explicit external publish approval.'
 
 $content += Add-Paragraph 'Combined image architecture' 'Heading1'
-$content += Add-Paragraph 'The application image is deliberately one deployable unit for the frontend and backend. SQL Server remains a separate infrastructure dependency because it requires independent persistent storage and lifecycle management. The optional GenAI service also remains separate because it has Python and NVIDIA runtime requirements.'
+$content += Add-Paragraph 'The application image is one deployable unit for the frontend and backend. SQL Server remains a separate infrastructure dependency because it requires independent persistent storage and lifecycle management. Optional GenAI workflows run inside the .NET API and call NVIDIA NIM over HTTPS.'
 $content += Add-Paragraph 'Frontend source  ->  Node 22 build  ->  Vite dist files' 'Code' 300
 $content += Add-Paragraph 'Backend source   ->  .NET 10 publish ->  ASP.NET Core application' 'Code' 300
 $content += Add-Paragraph 'Vite dist files  ->  Backend wwwroot ->  final ASP.NET runtime image' 'Code' 300
@@ -53,10 +53,10 @@ $content += Add-Paragraph 'Application serving behavior' 'Heading1'
 $content += Add-Paragraph 'The backend uses wwwroot as its web root. UseDefaultFiles sends index.html for the site root, UseStaticFiles serves Vite assets and uploaded media, and controllers handle API requests. A fallback sends client-side routes such as /login to index.html while paths under /api, /Images, /posts, and /swagger retain normal 404 behavior when no matching endpoint or file exists.'
 
 $content += Add-Paragraph 'Compose configuration' 'Heading1'
-$content += Add-Paragraph 'The Compose file now uses app as the only application service. It builds from the repository root Dockerfile and tags the result with SOCIALMEDIA_IMAGE, which defaults to ramp1712/socialmediaweb:latest. The app listens on host port 8080 and receives its SQL connection string, JWT values, and optional GenAI address through environment variables.'
+$content += Add-Paragraph 'The app service builds from the repository root Dockerfile and tags the result with SOCIALMEDIA_IMAGE, which defaults to ramp1712/socialmediaweb:latest. It listens on host port 8080 and receives its SQL connection string, JWT values, and optional GENAI_BASE_URL, GENAI_API_KEY and GENAI_MODEL through environment variables.'
 $content += Add-Paragraph 'Service app: combined frontend and backend image, host port 8080 to container port 8080.'
 $content += Add-Paragraph 'Service sqlserver: SQL Server 2022 Developer dependency, host port 1433 to container port 1433.'
-$content += Add-Paragraph 'Service genai profile: optional Python gRPC service, internal port 50051.'
+$content += Add-Paragraph 'Writing assistants need no additional service or port. Set GENAI_API_KEY and GENAI_MODEL on the app.'
 $content += Add-Paragraph 'Uploaded images and posts are mounted separately at /app/wwwroot/Images and /app/wwwroot/posts. This preserves uploads across application-container replacement without masking the compiled frontend files in wwwroot. The prior backend-wwwroot volume is intentionally not deleted because it may contain existing user data; migrate needed uploads deliberately before deleting that old volume.'
 
 $content += Add-Paragraph 'Build validation and replacement process' 'Heading1'
@@ -76,14 +76,14 @@ $content += Add-Paragraph 'docker rm --force socialmediaweb-smoke' 'Code' 300
 $content += Add-Paragraph 'The final verified local image is d168aa28a2a5 and Docker Desktop lists it at approximately 387 MB. The smoke test confirmed a 200 response for the root UI, a 200 response for a client-side route, a 200 response for a bundled JavaScript asset, and a 404 response for an unknown API path.'
 
 $content += Add-Paragraph 'Docker Hub publication process' 'Heading1'
-$content += Add-Paragraph 'The Docker Hub destination is ramp1712/socialmediaweb:latest. Before the build, a manifest inspection reported that this latest tag did not exist. The command below creates or updates that tag. Updating latest moves the tag reference to the new image manifest; it does not alter SQL Server or GenAI dependency images.'
+$content += Add-Paragraph 'The Docker Hub destination is ramp1712/socialmediaweb:latest. The command below creates or updates that tag. Updating latest moves the tag reference to the new image manifest; it does not alter infrastructure dependency images.'
 $content += Add-Paragraph 'docker push ramp1712/socialmediaweb:latest' 'Code' 300
 $content += Add-Paragraph 'docker manifest inspect ramp1712/socialmediaweb:latest --verbose' 'Code' 300
 $content += Add-Paragraph 'After publication, a machine can use docker pull ramp1712/socialmediaweb:latest and docker compose up to run the image with its SQL Server dependency. For production releases, also create an immutable version tag such as ramp1712/socialmediaweb:2026-09-07 and deploy that version tag rather than relying solely on latest.'
 
 $content += Add-Paragraph 'Operational commands' 'Heading1'
 $content += Add-Paragraph 'docker compose up --build' 'Code' 300
-$content += Add-Paragraph 'docker compose --profile genai up --build' 'Code' 300
+$content += Add-Paragraph 'docker compose up -d --build app' 'Code' 300
 $content += Add-Paragraph 'docker compose logs -f app' 'Code' 300
 $content += Add-Paragraph 'docker compose down' 'Code' 300
 $content += Add-Paragraph 'Use docker compose down to stop containers without deleting persistent volumes. Use docker compose down -v only when the SQL Server database and uploaded-media volumes are intentionally being discarded.'
@@ -94,7 +94,7 @@ $content += Add-Paragraph 'Do not commit .env files or production JWT and SQL pa
 $content += Add-Paragraph 'Files changed for this deployment' 'Heading1'
 $content += Add-Paragraph 'Dockerfile builds the Vite frontend, publishes the .NET backend, and produces the combined runtime image.'
 $content += Add-Paragraph 'Backend Program cs adds default-document handling and SPA fallback behavior for combined hosting.'
-$content += Add-Paragraph 'docker-compose yml runs one app service with SQL Server and optional GenAI dependencies.'
+$content += Add-Paragraph 'docker-compose.yml runs the app, chat Functions worker, SQL Server, Azurite and Service Bus. Optional GenAI runs inside app.'
 $content += Add-Paragraph 'env example sets the combined image name and updates localhost settings to port 8080.'
 $content += Add-Paragraph 'dockerignore excludes local environment values and backend tests from the build context.'
 $content += Add-Paragraph 'README md documents the combined image and Docker Hub pull workflow.'

@@ -6,8 +6,8 @@ import { DEFAULT_AVATAR } from "../../utils/image";
 import "./media.css";
 
 const palettes = [
-  ["#fa7e1e", "#d62976", "#962fbf"],
-  ["#4f5bd5", "#962fbf", "#d62976"],
+  ["#00a693", "#00796b", "#0e6e7e"],
+  ["#0b4f6c", "#0e6e7e", "#00796b"],
   ["#00c6ff", "#0072ff", "#7f00ff"],
   ["#f7971e", "#ffd200", "#f857a6"],
   ["#11998e", "#38ef7d", "#0575e6"],

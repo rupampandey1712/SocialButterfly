@@ -17,6 +17,7 @@ namespace SocialMediaWeb.Controllers
         }
 
         [HttpPost]
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("uploads")]
         [RequestSizeLimit(80L * 1024 * 1024)]
         public async Task<ActionResult<StoryItemDto>> Create(
             IFormFile? media, [FromForm] string? caption,

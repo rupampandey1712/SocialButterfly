@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   width: min(560px, calc(100vw - 48px));
-  transition: width 360ms var(--ig-ease);
+  transition: width 360ms var(--sb-ease);
 }
 
 .createPost.isDetails {
@@ -15,7 +15,7 @@
   justify-content: space-between;
   min-height: 44px;
   padding: 0 12px;
-  border-bottom: 1px solid var(--ig-border-soft);
+  border-bottom: 1px solid var(--sb-border-soft);
 }
 
 .createPostHeader h2 {
@@ -40,18 +40,18 @@
 }
 
 .createPostDrop.isDragging {
-  background: var(--ig-unread);
+  background: var(--sb-unread);
 }
 
 .createPostDropIcon {
   font-size: 84px !important;
-  color: var(--ig-text);
-  transition: transform 300ms var(--ig-ease-spring);
+  color: var(--sb-text);
+  transition: transform 300ms var(--sb-ease-spring);
 }
 
 .createPostDrop.isDragging .createPostDropIcon {
   transform: scale(1.15) rotate(-6deg);
-  color: var(--ig-blue);
+  color: var(--sb-blue);
 }
 
 .createPostDrop p {
@@ -83,7 +83,7 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  animation: previewIn 420ms var(--ig-ease) both;
+  animation: previewIn 420ms var(--sb-ease) both;
 }
 
 @keyframes previewIn {
@@ -97,7 +97,7 @@
   flex-direction: column;
   min-width: 0;
   padding: 16px;
-  border-left: 1px solid var(--ig-border-soft);
+  border-left: 1px solid var(--sb-border-soft);
 }
 
 .createPostAuthor {
@@ -144,18 +144,18 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: conic-gradient(#feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
+  background: conic-gradient(#e3b04b, #00a693, #00796b, #0e6e7e, #0b4f6c, #e3b04b);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
   animation: spin 1s linear infinite;
 }
 
 .createPostRing.isDone {
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   color: #fff;
   -webkit-mask: none;
   mask: none;
-  animation: checkIn 600ms var(--ig-ease-spring) both;
+  animation: checkIn 600ms var(--sb-ease-spring) both;
 }
 
 .createPostRing.isDone svg {
@@ -167,7 +167,7 @@
   .createPost.isDetails { width: 100%; }
   .createPostDetails { flex-direction: column; height: 80vh; }
   .createPostPreview { flex: 0 0 50%; }
-  .createPostCaption { border-left: 0; border-top: 1px solid var(--ig-border-soft); }
+  .createPostCaption { border-left: 0; border-top: 1px solid var(--sb-border-soft); }
 }
 
 .createPostRingWrap {
@@ -179,7 +179,7 @@
 
 .createPostPercent {
   position: absolute;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -190,20 +190,20 @@
   flex-direction: column;
   gap: 8px;
   margin-top: 12px;
-  animation: fadeUp 320ms var(--ig-ease) both;
+  animation: fadeUp 320ms var(--sb-ease) both;
 }
 
 .createPostSongFields input {
   padding: 10px 12px;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 10px;
   outline: 0;
-  background: var(--ig-input-bg);
-  color: var(--ig-text);
+  background: var(--sb-input-bg);
+  color: var(--sb-text);
   font-size: 14px;
 }
 
-.createPostSongFields input:focus { border-color: var(--ig-muted); }
+.createPostSongFields input:focus { border-color: var(--sb-muted); }
 
 .createPostPreview .musicPlayer {
   width: 100%;

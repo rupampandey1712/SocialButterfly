@@ -1,0 +1,28 @@
+.agentStudio { margin-bottom: 32px; padding: 24px; border: 1px solid var(--sb-border); border-radius: 20px; background: var(--sb-elevated); }
+.agentStudioHeader { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.agentStudioHeader > svg { color: var(--sb-blue); }
+.agentStudio h2 { font-size: 21px; margin: 0 0 4px; }
+.agentStudioHeader p, .agentStudioHint, .agentStudioEmpty p { color: var(--sb-muted); font-size: 13px; margin: 0; }
+.agentStudioBadge { margin-left: auto; font-size: 12px; white-space: nowrap; color: var(--sb-muted); }
+.agentStudioGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.agentStudio fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.agentStudio label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+.agentStudio label small { color: var(--sb-muted); font-weight: 400; }
+.agentStudio input, .agentStudio select, .agentStudio textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--sb-border); border-radius: 10px; background: var(--sb-bg); color: var(--sb-text); padding: 11px 12px; font: inherit; font-size: 14px; margin-bottom: 16px; }
+.agentStudio textarea { min-height: 100px; resize: vertical; }
+.agentStudio input:focus-visible, .agentStudio select:focus-visible, .agentStudio textarea:focus-visible, .agentStudio button:focus-visible, .agentStudio summary:focus-visible { outline: 2px solid var(--sb-blue); outline-offset: 3px; }
+.agentStudioOutput { min-width: 0; }
+.agentStudioOutput > textarea { min-height: 240px; }
+.agentStudioHint { margin-bottom: 16px; }
+.agentStudioWarnings { margin: -8px 0 16px; padding-left: 18px; color: var(--sb-text); font-size: 13px; }
+.agentStudioEmpty { height: 100%; min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 24px; border: 1px dashed var(--sb-border); border-radius: 14px; }
+.agentStudioEmpty > svg { font-size: 34px; color: var(--sb-muted); }
+.agentStudioEmpty h3 { font-size: 17px; margin: 14px 0 8px; }
+.agentStudioNotice, .agentStudioProgress { font-size: 13px; padding: 12px; border-radius: 10px; background: var(--sb-bg); margin: 12px 0; }
+.agentStudioNotice button, .agentStudioProgress button { margin-left: 12px; }
+.agentStudioSteps { margin-top: 18px; font-size: 13px; }
+.agentStudioSteps summary { cursor: pointer; color: var(--sb-muted); padding: 8px 0; }
+.agentStudioSteps h3 { font-size: 13px; margin: 14px 0 6px; }
+.agentStudioSteps p { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .agentStudio { padding: 18px; } .agentStudioGrid { grid-template-columns: 1fr; } .agentStudioBadge { display: none; } }
+

@@ -23,6 +23,7 @@ public sealed class ChatController : ControllerBase
     }
 
     [HttpPost]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("writes")]
     public async Task<ActionResult<QueuedChatMessageDto>> Send(
         SendChatMessageDto request,
         CancellationToken cancellationToken)
@@ -42,6 +43,14 @@ public sealed class ChatController : ControllerBase
         {
             return BadRequest(new { error = exception.Message });
         }
+    }
+
+    [HttpGet("inbox")]
+    public async Task<ActionResult<ChatInboxDto>> Inbox(CancellationToken cancellationToken)
+    {
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        return Ok(await _chatService.GetInboxAsync(userId.Value, cancellationToken));
     }
 
     [HttpGet("with/{otherUserId:int}")]
@@ -66,6 +75,11 @@ public sealed class ChatController : ControllerBase
                 cancellationToken);
             return Ok(messages);
         }
+        catch (UnauthorizedAccessException exception)
+        {
+            // Message request not yet accepted, or a block: the content stays hidden.
+            return StatusCode(StatusCodes.Status403Forbidden, new { error = exception.Message });
+        }
         catch (ArgumentException exception)
         {
             return BadRequest(new { error = exception.Message });
@@ -86,6 +100,36 @@ public sealed class ChatController : ControllerBase
             otherUserId,
             cancellationToken);
         return Ok(new { markedRead = updated });
+    }
+
+    /// <summary>Whether the conversation is open, a request either way, declined or blocked.</summary>
+    [HttpGet("with/{otherUserId:int}/status")]
+    public async Task<ActionResult<ChatConversationStateDto>> Status(int otherUserId, CancellationToken cancellationToken)
+    {
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        return Ok(await _chatService.GetConversationStateAsync(userId.Value, otherUserId, cancellationToken));
+    }
+
+    [HttpPost("requests/{senderId:int}/accept")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("writes")]
+    public Task<IActionResult> Accept(int senderId, CancellationToken cancellationToken) => Respond(senderId, true, cancellationToken);
+
+    [HttpPost("requests/{senderId:int}/decline")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("writes")]
+    public Task<IActionResult> Decline(int senderId, CancellationToken cancellationToken) => Respond(senderId, false, cancellationToken);
+
+    private async Task<IActionResult> Respond(int senderId, bool accept, CancellationToken cancellationToken)
+    {
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        try
+        {
+            await _chatService.RespondToRequestAsync(userId.Value, senderId, accept, cancellationToken);
+            return Ok(new { state = accept ? ChatStates.Open : ChatStates.DeclinedByMe });
+        }
+        catch (KeyNotFoundException exception) { return NotFound(new { error = exception.Message }); }
+        catch (ArgumentException exception) { return BadRequest(new { error = exception.Message }); }
     }
 
     private int? GetCurrentUserId() => User.GetUserId();

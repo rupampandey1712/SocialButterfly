@@ -19,7 +19,14 @@ namespace SocialMediaWeb.Services.Interfaces
 
         Task<User?> FindByIdentifierAsync(string identifier);
 
-        UserResponseDto ToLoginResponse(User user);
+        /// <summary>
+        /// Issues a session after every account check. Throws <see cref="SocialMediaWeb.Security.MfaRequiredException"/>
+        /// when the account has MFA and the second factor wasn't verified yet.
+        /// </summary>
+        UserResponseDto ToLoginResponse(User user, bool secondFactorVerified = false);
+
+        /// <summary>Sign-up with a social identity: no password; the email is confirmed if the provider verified it.</summary>
+        Task<RegisterResponseDto> RegisterExternalAsync(UserRegistrationDto registrationDto, ExternalIdentity external);
 
         Task<AvailabilityDto> CheckAvailabilityAsync(string? username, string? email, string? phone, string? name);
 

@@ -20,7 +20,7 @@ namespace SocialMediaWeb.Security
 
         private static readonly HashSet<string> SafeMethods = new(StringComparer.OrdinalIgnoreCase)
         {
-            "GET", "HEAD", "OPTIONS", "TRACE"
+            "GET", "HEAD", "OPTIONS"
         };
 
         private readonly RequestDelegate _next;

@@ -10,15 +10,21 @@ import Settings from "./pages/settings/Settings";
 import Explore from "./pages/explore/Explore";
 import Studio from "./pages/studio/Studio";
 import Toaster from "./components/toast/Toaster";
+import ChatInboxProvider from "./components/chat/ChatInboxProvider";
 import { isLoggedIn } from "./utils/session";
 import {Sidenav} from "./Admin/component/SideNav";
 import Dashboard  from "./Admin/page/Dashboard";
 import AdminSettings from "./Admin/page/Settings";
 import Maps from "./Admin/page/Maps"
-import Tables from "./Admin/page/Tables"
+import { Reports, Users, UserDetail } from "./Admin/page/Moderation";
 import Footer from "./Admin/component/Footer"
 import Scheduler from "./Admin/page/Scheduler";
+import AdminGate from "./Admin/AdminGate";
 import "./Admin/admin.css";
+import LegalPage, { legalPaths } from "./pages/legal/LegalPage";
+import GuardianConsent from "./pages/legal/GuardianConsent";
+import GuardianReviews from "./pages/legal/GuardianReviews";
+import PrivacyControls from "./components/privacy/PrivacyControls";
 
 const publicPaths = ["/login", "/register"];
 
@@ -34,12 +40,17 @@ function App(){
   const location = useLocation();
   const signedIn = isLoggedIn();
 
+  if (legalPaths.includes(location.pathname) || location.pathname === "/guardian-consent") {
+    return <>{location.pathname === "/guardian-consent" ? <GuardianConsent /> : <LegalPage />}<PrivacyControls /><Toaster /></>;
+  }
+
   if (signedIn && publicPaths.includes(location.pathname)) {
     return <Navigate to="/" replace />;
   }
 
   return(
-<>
+<ChatInboxProvider enabled={signedIn && isAdmin !== "Admin"}>
+<a className="skipContentLink" href="#main-content" onClick={(event) => { const main = document.getElementById("main-content") || document.querySelector("main"); if (main) { event.preventDefault(); main.tabIndex = -1; main.focus(); } }}>Skip to main content</a>
 
 {isAdmin !== "Admin" || !signedIn ?(
 
@@ -62,26 +73,31 @@ function App(){
 </Routes>
 </div>
 ):(
-<div className="admin-layout">
+<AdminGate><div className="admin-layout">
 <Sidenav />
             <div className="md:ml-64">
                 <Routes>
                     <Route path="/" element={<Dashboard/>} />
                     <Route path="/settings" element={<AdminSettings/>} />
-                    <Route path="/tables" element={<Tables/>} />
+                    <Route path="/reports" element={<Reports/>} />
+                    <Route path="/users" element={<Users/>} />
+                    <Route path="/users/:userId" element={<UserDetail/>} />
+                    <Route path="/tables" element={<Navigate to="/users" replace />} />
                     <Route path="/maps" element={<Maps/>} />
                     <Route path="/calendar" element={<Scheduler/>} />
+                    <Route path="/guardian-reviews" element={<GuardianReviews/>} />
                     {/* <Redirect from="*" to="/" /> */}
                 </Routes>
                 <Footer />
             </div>
-            </div>
+            </div></AdminGate>
 
 )}
 
 <Toaster />
+<PrivacyControls />
 
-      </>
+      </ChatInboxProvider>
   )
 }
 

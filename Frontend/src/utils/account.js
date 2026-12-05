@@ -9,6 +9,7 @@ export function apiError(error, fallback = "Something went wrong. Please try aga
   if (typeof data === "string" && data.trim()) return data.replace(/^Error Logging in user:\s*/, "");
   if (data?.title) return data.title;
   if (data?.message) return data.message;
+  if (typeof data?.error === "string") return data.error;
   return fallback;
 }
 

@@ -1,0 +1,11 @@
+version: 1
+name: nim-chat
+slug: nim-chat
+protocol: http
+port: 4500
+interceptRequests: true
+origin: integrate.api.nvidia.com
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true

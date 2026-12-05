@@ -2,7 +2,7 @@
 
 @import "tailwindcss";
 
-/* Keep the v3 JS config (Material Tailwind theme via withMT). */
+/* Shared content paths and legacy admin color aliases. */
 @config "../tailwind.config.js";
 
 /* Tailwind v4 defaults borders to currentColor; keep the v3 default (gray-200). */
@@ -23,53 +23,53 @@
   --social-border: #dbdbdb;
   --social-text: #262626;
   --social-muted: #737373;
-  --social-primary: #0095f6;
-  --social-primary-dark: #1877f2;
-  --social-accent: #d62976;
+  --social-primary: #00796b;
+  --social-primary-dark: #00695c;
+  --social-accent: #00796b;
   --social-danger: #ed4956;
   --social-shadow: 0 18px 45px rgba(0, 0, 0, 0.08);
 
-  --ig-bg: #fafafa;
-  --ig-surface: #ffffff;
-  --ig-surface-hover: #f2f2f2;
-  --ig-border: #dbdbdb;
-  --ig-border-soft: #efefef;
-  --ig-text: #262626;
-  --ig-muted: #737373;
-  --ig-blue: #0095f6;
-  --ig-blue-hover: #1877f2;
-  --ig-red: #ff3040;
-  --ig-gradient: linear-gradient(45deg, #feda75 0%, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5 100%);
-  --ig-nav-width: 245px;
-  --ig-nav-collapsed: 72px;
-  --ig-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ig-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ig-elevated: #efefef;
-  --ig-elevated-hover: #dbdbdb;
-  --ig-skeleton-base: #efefef;
-  --ig-skeleton-shine: #f8f8f8;
-  --ig-unread: #f0f7ff;
-  --ig-input-bg: #fafafa;
-  --ig-shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.15);
+  --sb-bg: #fafafa;
+  --sb-surface: #ffffff;
+  --sb-surface-hover: #f2f2f2;
+  --sb-border: #dbdbdb;
+  --sb-border-soft: #efefef;
+  --sb-text: #262626;
+  --sb-muted: #737373;
+  --sb-blue: #00796b;
+  --sb-blue-hover: #00695c;
+  --sb-red: #ff3040;
+  --sb-gradient: linear-gradient(45deg, #e3b04b 0%, #00a693 25%, #00796b 50%, #0e6e7e 75%, #0b4f6c 100%);
+  --sb-nav-width: 245px;
+  --sb-nav-collapsed: 72px;
+  --sb-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sb-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sb-elevated: #efefef;
+  --sb-elevated-hover: #dbdbdb;
+  --sb-skeleton-base: #efefef;
+  --sb-skeleton-shine: #f8f8f8;
+  --sb-unread: #f0f7ff;
+  --sb-input-bg: #fafafa;
+  --sb-shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.15);
   color-scheme: light;
 }
 
-/* Instagram-style dark mode, set by utils/theme.js via <html data-theme="dark">. */
+/* Dark mode, set by utils/theme.js via <html data-theme="dark">. */
 :root[data-theme="dark"] {
-  --ig-bg: #000000;
-  --ig-surface: #000000;
-  --ig-surface-hover: #1a1a1a;
-  --ig-border: #363636;
-  --ig-border-soft: #262626;
-  --ig-text: #f5f5f5;
-  --ig-muted: #a8a8a8;
-  --ig-elevated: #262626;
-  --ig-elevated-hover: #363636;
-  --ig-skeleton-base: #1c1c1c;
-  --ig-skeleton-shine: #2a2a2a;
-  --ig-unread: #0b1f33;
-  --ig-input-bg: #121212;
-  --ig-shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.6);
+  --sb-bg: #000000;
+  --sb-surface: #000000;
+  --sb-surface-hover: #1a1a1a;
+  --sb-border: #363636;
+  --sb-border-soft: #262626;
+  --sb-text: #f5f5f5;
+  --sb-muted: #a8a8a8;
+  --sb-elevated: #262626;
+  --sb-elevated-hover: #363636;
+  --sb-skeleton-base: #1c1c1c;
+  --sb-skeleton-shine: #2a2a2a;
+  --sb-unread: #0b1f33;
+  --sb-input-bg: #121212;
+  --sb-shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.6);
   --social-bg: #000000;
   --social-panel: #121212;
   --social-panel-strong: #121212;
@@ -89,19 +89,19 @@ body {
 
 body {
   margin: 0;
-  background: var(--ig-bg);
-  color: var(--ig-text);
+  background: var(--sb-bg);
+  color: var(--sb-text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* The Instagram-style nav (Topbar) is fixed; it tags <body> so every page gets the offset. */
+/* The fixed nav (Topbar) is fixed; it tags <body> so every page gets the offset. */
 body.hasAppNav {
-  padding-left: var(--ig-nav-width);
+  padding-left: var(--sb-nav-width);
 }
 
 @media (max-width: 1263px) {
-  body.hasAppNav { padding-left: var(--ig-nav-collapsed); }
+  body.hasAppNav { padding-left: var(--sb-nav-collapsed); }
 }
 
 @media (max-width: 767px) {
@@ -134,11 +134,11 @@ button {
 
 .btn-primary {
   border: 0;
-  background: var(--ig-blue);
+  background: var(--brand-primary);
 }
 
 .btn-primary:hover {
-  background: var(--ig-blue-hover);
+  background: var(--brand-primary-hover);
 }
 
 /* ---------- Shared building blocks ---------- */
@@ -152,7 +152,7 @@ button {
   padding: 0 16px;
   border: 0;
   border-radius: 8px;
-  background: var(--ig-blue);
+  background: var(--brand-primary);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
@@ -160,29 +160,29 @@ button {
   transition: background 160ms ease, transform 120ms ease, opacity 160ms ease;
 }
 
-.igButton:hover { background: var(--ig-blue-hover); }
+.igButton:hover { background: var(--sb-blue-hover); }
 .igButton:active { transform: scale(0.96); }
 .igButton:disabled { opacity: 0.55; cursor: default; transform: none; }
 
 .igButton.secondary {
-  background: var(--ig-elevated);
-  color: var(--ig-text);
+  background: var(--sb-elevated);
+  color: var(--sb-text);
 }
 
-.igButton.secondary:hover { background: var(--ig-elevated-hover); }
+.igButton.secondary:hover { background: var(--sb-elevated-hover); }
 
 .igLinkButton {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ig-blue);
+  color: var(--sb-blue);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: color 160ms ease;
 }
 
-.igLinkButton:hover { color: #00376b; }
+.igLinkButton:hover { color: #004d40; }
 .igLinkButton:disabled { opacity: 0.4; cursor: default; }
 
 .igIconButton {
@@ -192,7 +192,7 @@ button {
   padding: 8px;
   border: 0;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   cursor: pointer;
   transition: transform 140ms ease, opacity 140ms ease;
 }
@@ -204,7 +204,7 @@ button {
   flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
-  background: var(--ig-elevated);
+  background: var(--sb-elevated);
 }
 
 /* Gradient story ring around an avatar. */
@@ -212,12 +212,12 @@ button {
   display: inline-flex;
   padding: 2px;
   border-radius: 50%;
-  background: var(--ig-gradient);
-  transition: transform 220ms var(--ig-ease-spring);
+  background: var(--sb-gradient);
+  transition: transform 220ms var(--sb-ease-spring);
 }
 
 .igRing > .igAvatar {
-  border: 2px solid var(--ig-surface);
+  border: 2px solid var(--sb-surface);
 }
 
 .igRing:hover { transform: scale(1.05); }
@@ -230,11 +230,11 @@ button {
  */
 .pageTransition > :not(.appNav, .mobileTopbar, .mobileTabbar, .navPanel):not(:has(.appNav)),
 .pageTransition > :has(> .appNav) > :not(.appNav, .mobileTopbar, .mobileTabbar, .navPanel) {
-  animation: pageIn 360ms var(--ig-ease) both;
+  animation: pageIn 360ms var(--sb-ease) both;
 }
 
 .igFadeUp {
-  animation: fadeUp 420ms var(--ig-ease) both;
+  animation: fadeUp 420ms var(--sb-ease) both;
 }
 
 .igFadeIn {
@@ -291,7 +291,7 @@ button {
 
 .skeleton {
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--ig-skeleton-base) 0px, var(--ig-skeleton-shine) 120px, var(--ig-skeleton-base) 240px);
+  background: linear-gradient(90deg, var(--sb-skeleton-base) 0px, var(--sb-skeleton-shine) 120px, var(--sb-skeleton-base) 240px);
   background-size: 800px 100%;
   animation: shimmer 1.3s linear infinite;
 }
@@ -300,8 +300,8 @@ button {
   width: 28px;
   height: 28px;
   margin: 24px auto;
-  border: 3px solid var(--ig-elevated);
-  border-top-color: var(--ig-muted);
+  border: 3px solid var(--sb-elevated);
+  border-top-color: var(--sb-muted);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }

@@ -43,16 +43,35 @@ namespace SocialMediaWeb.Services.Classes
             var user = await FindByIdentifierAsync(identifier);
             if (user == null ||
                 string.IsNullOrWhiteSpace(user.PasswordHash) ||
-                !BCrypt.Net.BCrypt.Verify(loginDto.Password, user.PasswordHash))
+                !PasswordSecurity.Verify(loginDto.Password, user.PasswordHash))
             {
                 throw new Exception("Sorry, your password was incorrect. Please double-check your password.");
             }
 
+            if (PasswordSecurity.NeedsUpgrade(user.PasswordHash!))
+            {
+                // Existing salts/hashes remain valid; strengthen compatible passwords after verification.
+                if (Encoding.UTF8.GetByteCount(loginDto.Password) <= 72 && !loginDto.Password.Contains('\0'))
+                {
+                    user.PasswordHash = PasswordSecurity.Hash(loginDto.Password);
+                    await _context.SaveChangesAsync();
+                }
+            }
             return ToLoginResponse(user);
         }
 
-        public UserResponseDto ToLoginResponse(User user)
+        public UserResponseDto ToLoginResponse(User user, bool secondFactorVerified = false)
         {
+            if (user.SuspendedAt != null)
+                throw new ArgumentException("This account is suspended. Contact support in Business details if you think this is a mistake.");
+            if (user.Dob != default && PrivacyRules.Age(user.Dob) < 18 &&
+                !_context.GuardianConsents.Any(g => g.Id == user.GuardianConsentId && g.ConsentAt != null && g.AdultAndAuthorityVerifiedAt != null && g.RevokedAt == null))
+                throw new ArgumentException("Guardian consent is required to access this account.");
+            if (user.EmailConfirmationRequired && !user.EmailConfirmed)
+                throw new EmailConfirmationRequiredException(user.Email);
+            // Last, so the second factor is only asked for when everything else would allow sign-in.
+            if (user.MfaEnabled && !secondFactorVerified)
+                throw new MfaRequiredException(user.Id, user.SessionVersion);
             return new UserResponseDto
             {
                 Id = user.Id,
@@ -90,8 +109,20 @@ namespace SocialMediaWeb.Services.Classes
             await RegisterWithResultAsync(model);
         }
 
-        public async Task<RegisterResponseDto> RegisterWithResultAsync(UserRegistrationDto model)
+        public Task<RegisterResponseDto> RegisterWithResultAsync(UserRegistrationDto model) => RegisterCoreAsync(model, null);
+
+        public Task<RegisterResponseDto> RegisterExternalAsync(UserRegistrationDto model, ExternalIdentity external) => RegisterCoreAsync(model, external);
+
+        private async Task<RegisterResponseDto> RegisterCoreAsync(UserRegistrationDto model, ExternalIdentity? external)
         {
+            if (external != null && !string.IsNullOrWhiteSpace(external.Email))
+            {
+                // The provider's address wins; a member can't claim a different one as "verified".
+                model.Email = external.Email;
+            }
+            var emailVerified = external is { EmailVerified: true } && !string.IsNullOrWhiteSpace(external.Email);
+            PrivacyRules.ValidateAcceptance(model.AcceptTerms, model.AcknowledgePrivacy, model.PolicyVersion);
+            PrivacyRules.ValidateBirthday(model.Dob);
             var email = IdentityRules.NormalizeEmail(model.Email);
             var phone = IdentityRules.NormalizePhone(model.PhoneNumber);
 
@@ -105,19 +136,33 @@ namespace SocialMediaWeb.Services.Classes
                 throw new ArgumentException("Enter a valid mobile number with country code, e.g. +91 98765 43210.");
             }
 
-            if (email == null && phone == null)
+            if (email == null)
             {
-                throw new ArgumentException("A mobile number or email address is required.");
+                throw new ArgumentException("An email address is required. Confirm it before accessing your account.");
             }
 
-            if (string.IsNullOrWhiteSpace(model.Password) || model.Password.Length < IdentityRules.MinimumPasswordLength)
+            if (external == null) PasswordSecurity.ValidateNew(model.Password);
+
+            GuardianConsent? guardian = null;
+            if (PrivacyRules.Age(model.Dob) < 18)
             {
-                throw new ArgumentException($"Create a password at least {IdentityRules.MinimumPasswordLength} characters long.");
+                if (!_config.GetValue<bool>("Privacy:GuardianVerificationEnabled") || string.IsNullOrWhiteSpace(_config["Privacy:GuardianVerificationProcedure"]) ||
+                    string.IsNullOrWhiteSpace(_config["Privacy:BusinessName"]) || string.IsNullOrWhiteSpace(_config["Privacy:PrivacyEmail"]))
+                    throw new ArgumentException("Guardian verification is not configured by the operator. Minor registration is currently locked.");
+                if (string.IsNullOrWhiteSpace(model.GuardianGrant) || model.GuardianGrant.Length != 64)
+                    throw new ArgumentException("A verified guardian must give permission before you register. Open Guardian consent.");
+                var grantHash = GuardianConsentService.HashToken(model.GuardianGrant);
+                guardian = await _context.GuardianConsents.SingleOrDefaultAsync(g => g.GrantHash == grantHash &&
+                    g.ChildEmail == email && g.ChildBirthday == model.Dob.Date && g.UsedAt == null && g.RevokedAt == null &&
+                    g.AdultAndAuthorityVerifiedAt != null && g.ConsentAt != null && g.PolicyVersion == PrivacyRules.PolicyVersion && g.GrantExpiresAt > DateTime.UtcNow);
+                if (guardian == null) throw new ArgumentException("Guardian permission is invalid, expired or already used.");
             }
 
             if (email != null && await _context.Users.AnyAsync(u => u.Email != null && u.Email.ToLower() == email))
             {
-                throw new InvalidOperationException("Another account is using the same email.");
+                throw new InvalidOperationException(external == null
+                    ? "Another account is using the same email."
+                    : $"An account with this email already exists. Log in to it, then connect {external.Provider} in Settings.");
             }
 
             if (phone != null && await _context.Users.AnyAsync(u => u.PhoneNumber == phone))
@@ -154,11 +199,19 @@ namespace SocialMediaWeb.Services.Classes
                 Name = string.IsNullOrWhiteSpace(model.Name) ? username : model.Name.Trim(),
                 Username = username,
                 Dob = model.Dob,
+                AcceptedPolicyVersion = PrivacyRules.PolicyVersion,
+                TermsAcceptedAt = DateTime.UtcNow,
+                PrivacyAcknowledgedAt = DateTime.UtcNow,
+                GuardianConsentId = guardian?.Id,
                 Email = email,
                 PhoneNumber = phone,
+                EmailConfirmationRequired = true,
+                // A provider-verified address is already proven; anything else gets the usual code.
+                EmailConfirmed = emailVerified,
                 Information = model.Information,
-                IsDeleted = model.IsDeleted,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password, BCrypt.Net.BCrypt.GenerateSalt()),
+                IsDeleted = false,
+                // Social accounts have no password until the member sets one with "Forgot password".
+                PasswordHash = external == null ? PasswordSecurity.Hash(model.Password!) : null,
                 ImagePath = imageUrl,
                 // Self-registration can never grant a role; admins come from AdminSeeder.
                 Role = "User"
@@ -167,6 +220,9 @@ namespace SocialMediaWeb.Services.Classes
             try
             {
                 _context.Users.Add(user);
+                if (external != null)
+                    user.ExternalLogins.Add(new ExternalLogin { Provider = external.Provider, ProviderKey = external.ProviderKey, Email = external.Email });
+                if (guardian != null) guardian.UsedAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateException e)
@@ -178,7 +234,7 @@ namespace SocialMediaWeb.Services.Classes
             {
                 Id = user.Id,
                 Username = user.Username,
-                VerificationTarget = email ?? phone
+                VerificationTarget = emailVerified ? null : email
             };
         }
 
@@ -271,6 +327,8 @@ namespace SocialMediaWeb.Services.Classes
             {
                 var email = string.IsNullOrWhiteSpace(dto.Email) ? null : IdentityRules.NormalizeEmail(dto.Email)
                     ?? throw new ArgumentException("Enter a valid email address.");
+                if (email == null && user.EmailConfirmationRequired)
+                    throw new ArgumentException("An email address is required for this account.");
                 if (email != user.Email)
                 {
                     if (email != null && await _context.Users.AnyAsync(u => u.Id != userId && u.Email != null && u.Email.ToLower() == email))
@@ -313,6 +371,7 @@ namespace SocialMediaWeb.Services.Classes
             if (dto.NotifyComments is bool comments) user.MuteCommentNotifications = !comments;
             if (dto.NotifyFollows is bool follows) user.MuteFollowNotifications = !follows;
             if (dto.NotifyNewPosts is bool posts) user.MuteNewPostNotifications = !posts;
+            if (dto.IsPrivate is bool isPrivate) user.IsPrivate = isPrivate;
 
             if (dto.ImageFile is { Length: > 0 })
             {
@@ -342,7 +401,7 @@ namespace SocialMediaWeb.Services.Classes
 
             if (string.IsNullOrWhiteSpace(dto.CurrentPassword) ||
                 string.IsNullOrWhiteSpace(user.PasswordHash) ||
-                !BCrypt.Net.BCrypt.Verify(dto.CurrentPassword, user.PasswordHash))
+                !PasswordSecurity.Verify(dto.CurrentPassword, user.PasswordHash))
             {
                 throw new UnauthorizedAccessException("Your current password is incorrect.");
             }
@@ -353,12 +412,8 @@ namespace SocialMediaWeb.Services.Classes
 
         public static void SetPassword(User user, string? newPassword)
         {
-            if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < IdentityRules.MinimumPasswordLength)
-            {
-                throw new ArgumentException($"Create a password at least {IdentityRules.MinimumPasswordLength} characters long.");
-            }
-
-            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword, BCrypt.Net.BCrypt.GenerateSalt());
+            user.PasswordHash = PasswordSecurity.Hash(newPassword!);
+            user.SessionVersion++;
         }
 
         private UserSettingsDto ToSettings(User user) => new()
@@ -377,7 +432,8 @@ namespace SocialMediaWeb.Services.Classes
             NotifyLikes = !user.MuteLikeNotifications,
             NotifyComments = !user.MuteCommentNotifications,
             NotifyFollows = !user.MuteFollowNotifications,
-            NotifyNewPosts = !user.MuteNewPostNotifications
+            NotifyNewPosts = !user.MuteNewPostNotifications,
+            IsPrivate = user.IsPrivate
         };
 
         public async Task<User> UpdateUserAsync(UserUpdateDto userUpdateDto)
@@ -389,7 +445,8 @@ namespace SocialMediaWeb.Services.Classes
             }
 
             user.Name = userUpdateDto.Name ?? user.Name;
-            user.Dob = userUpdateDto.Dob == default ? user.Dob : userUpdateDto.Dob;
+            if (userUpdateDto.Dob != default && userUpdateDto.Dob.Date != user.Dob.Date)
+                throw new ArgumentException("Birthday changes require an age-verification review. Contact the privacy contact in Business details.");
             if (!string.IsNullOrWhiteSpace(userUpdateDto.Email))
             {
                 // Same rules as Settings: valid, unique, and re-verified when it changes.
@@ -441,8 +498,10 @@ namespace SocialMediaWeb.Services.Classes
 
         public async Task<UserProfileDto> GetProfileAsync(int userId, int? viewerId)
         {
-            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId && !u.IsDeleted)
+            // Blocked (either way) and suspended accounts look like they don't exist, except to admins.
+            var user = await _context.Users.AsNoTracking().Where(u => u.Id == userId).VisibleTo(_context, viewerId).FirstOrDefaultAsync()
                 ?? throw new KeyNotFoundException("User cannot be found");
+            var canViewContent = await Audience.CanSeeContentOfAsync(_context, userId, viewerId);
 
             var now = DateTime.UtcNow;
             var profile = new UserProfileDto
@@ -452,11 +511,13 @@ namespace SocialMediaWeb.Services.Classes
                 Username = user.Username,
                 FollowersCount = await _context.Follows.CountAsync(f => f.FollowingId == userId),
                 FollowingCount = await _context.Follows.CountAsync(f => f.FollowerId == userId),
-                HasActiveStory = await _context.Stories.AnyAsync(st => st.UserId == userId && st.ExpiresAt > now),
+                HasActiveStory = canViewContent && await _context.Stories.AnyAsync(st => st.UserId == userId && st.ExpiresAt > now),
                 ImagePath = _blobStorage.ToPublicUrl(user.ImagePath),
                 Information = user.Information,
-                PostsCount = await _context.Posts.CountAsync(p => p.UserId == userId),
-                FriendsCount = await _context.Friends.CountAsync(f => f.IsAccepted && (f.SenderId == userId || f.ReceiverId == userId))
+                PostsCount = await _context.Posts.CountAsync(p => p.UserId == userId && p.HiddenAt == null),
+                FriendsCount = await _context.Friends.CountAsync(f => f.IsAccepted && (f.SenderId == userId || f.ReceiverId == userId)),
+                IsPrivate = user.IsPrivate,
+                CanViewContent = canViewContent
             };
 
             if (viewerId is int viewer && viewer != userId)
@@ -482,7 +543,7 @@ namespace SocialMediaWeb.Services.Classes
 
         public async Task<List<ResponseDto>> GetUserAsync()
         {
-            var users = await _context.Users
+            var users = await _context.Users.VisibleTo(_context, _httpContextAccessor.HttpContext?.User.GetUserId())
                 .Select(u => new ResponseDto
                 {
                     Id = u.Id,
@@ -504,9 +565,13 @@ namespace SocialMediaWeb.Services.Classes
 
         public IQueryable<UserDto> Search(UserDto dto)
         {
+            var principal = _httpContextAccessor.HttpContext?.User;
+            var viewerId = principal?.GetUserId();
+            // Only admins may look accounts up by email; otherwise matching would confirm who owns an address.
+            var byEmail = principal?.IsAdmin() == true;
             var query = _context.Users
-                .Where(u => !u.IsDeleted && u.Role != "Admin")
-                .AsQueryable();
+                .Where(u => u.Role != "Admin")
+                .VisibleTo(_context, viewerId);
 
             // Detect if this is a general search where the same term was passed to multiple fields
             var distinctTerms = new[] { dto.Name, dto.Email, dto.Role, dto.Information }
@@ -522,7 +587,7 @@ namespace SocialMediaWeb.Services.Classes
                 query = query.Where(u =>
                     (u.Name != null && EF.Functions.Like(u.Name, pattern)) ||
                     (u.Username != null && EF.Functions.Like(u.Username, handlePattern)) ||
-                    (u.Email != null && EF.Functions.Like(u.Email, pattern)) ||
+                    (byEmail && u.Email != null && EF.Functions.Like(u.Email, pattern)) ||
                     (u.Information != null && EF.Functions.Like(u.Information, pattern)));
             }
             else
@@ -532,7 +597,7 @@ namespace SocialMediaWeb.Services.Classes
                     query = query.Where(u => u.Name != null && EF.Functions.Like(u.Name, SearchText.Contains(dto.Name)));
                 }
 
-                if (!string.IsNullOrEmpty(dto.Email))
+                if (byEmail && !string.IsNullOrEmpty(dto.Email))
                 {
                     query = query.Where(u => u.Email != null && EF.Functions.Like(u.Email, SearchText.Contains(dto.Email)));
                 }
@@ -566,7 +631,8 @@ namespace SocialMediaWeb.Services.Classes
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user.Name ?? user.Username ?? user.Email ?? user.PhoneNumber ?? string.Empty),
-                new Claim(ClaimTypes.Role, user.Role ?? "User")
+                new Claim(ClaimTypes.Role, user.Role ?? "User"),
+                new Claim("session_version", user.SessionVersion.ToString(System.Globalization.CultureInfo.InvariantCulture))
             };
 
             var secret = _config["JWT:Secret"]

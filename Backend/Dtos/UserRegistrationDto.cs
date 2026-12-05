@@ -4,6 +4,10 @@ namespace SocialMediaWeb.Dtos
 {
     public class UserRegistrationDto
     {
+        public bool AcceptTerms { get; set; }
+        public bool AcknowledgePrivacy { get; set; }
+        public string? PolicyVersion { get; set; }
+        [MaxLength(100)] public string? GuardianGrant { get; set; }
         public string? Name { get; set; }
 
         [DisplayFormat(ApplyFormatInEditMode = true, DataFormatString = "{0:dd/MM/yyyy}")]

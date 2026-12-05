@@ -1,0 +1,115 @@
+.visuallyHidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.igModalPanel.safetyDialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(88vh, 720px);
+  overflow-y: auto;
+  padding: 22px 22px 18px;
+  border-radius: 18px;
+  background: var(--sb-surface);
+  color: var(--sb-text);
+}
+
+.safetyDialog h2 { margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -0.2px; }
+.safetyLead { margin: 0 0 14px; color: var(--sb-muted); font-size: 14px; }
+
+.safetyReasons { display: grid; gap: 6px; margin: 0 0 14px; padding: 0; border: 0; }
+.safetyReason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--sb-border);
+  border-radius: 12px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.safetyReason:hover { background: var(--sb-surface-hover); }
+.safetyReason.isChosen { border-color: var(--brand-primary); background: var(--brand-tint); }
+.safetyReason input { accent-color: var(--brand-primary); width: 16px; height: 16px; }
+
+.safetyDetailsLabel { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.safetyDetailsLabel span { color: var(--sb-muted); font-weight: 400; }
+.safetyDetails {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--sb-border);
+  border-radius: 12px;
+  background: var(--sb-input-bg);
+  color: var(--sb-text);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.safetyNote, .safetyError {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.safetyNote { background: var(--brand-tint); color: var(--sb-text); }
+.safetyError { background: var(--danger-tint); color: var(--danger-text); }
+
+.safetyButtons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.igButton.safetyDanger, .igButton.safetyDanger:hover { background: var(--danger); color: #fff; }
+
+.safetyList { margin: 8px 0 0; padding-left: 18px; color: var(--sb-text); font-size: 14px; line-height: 1.55; }
+.safetyList li + li { margin-top: 4px; }
+
+.safetyDone { display: grid; justify-items: center; gap: 10px; padding: 8px 4px 2px; text-align: center; }
+.safetyDone p { margin: 0; color: var(--sb-muted); font-size: 14px; }
+.safetyDoneIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  /* White needs the darker half of the gradient (the gold end is too light for it). */
+  background: linear-gradient(135deg, var(--brand-deep), var(--brand-primary));
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+}
+.safetyAction { border: 0; background: none; color: var(--danger-text); font-weight: 600; font-size: 14px; cursor: pointer; }
+
+/* Private-account and blocked states on profiles and chats. */
+.privateNotice {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 28px auto;
+  max-width: 360px;
+  padding: 28px 20px;
+  text-align: center;
+}
+.privateNotice h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.privateNotice p { margin: 0; color: var(--sb-muted); font-size: 14px; }
+.privateNoticeIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--sb-text);
+  border-radius: 50%;
+}
+.privateBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand-strong);
+  font-size: 12px;
+  font-weight: 600;
+}

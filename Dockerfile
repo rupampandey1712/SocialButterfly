@@ -12,6 +12,14 @@ RUN npm ci
 COPY Frontend/ ./
 RUN npm run build
 
+FROM nginx:1.30.6-alpine AS nginx
+COPY --from=frontend-build /src/Frontend/dist/ /usr/share/nginx/html/
+COPY infra/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY infra/nginx/proxy.conf /etc/nginx/socialmedia-proxy.conf
+USER nginx
+EXPOSE 8080 8443
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend-build
 WORKDIR /src
 
@@ -28,6 +36,7 @@ RUN dotnet publish Backend/SocialMediaWeb.csproj \
     --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 LABEL org.opencontainers.image.title="SocialMediaWeb" \

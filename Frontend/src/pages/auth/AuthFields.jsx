@@ -3,7 +3,7 @@ import { CancelRounded, CheckCircleRounded } from "@mui/icons-material";
 import { passwordStrength } from "../../utils/account";
 
 /**
- * Instagram-style input: the placeholder shrinks into a floating label once
+ * Floating-label input: the placeholder shrinks into a floating label once
  * there is a value. `status` is "valid" | "invalid" | "checking" | undefined.
  */
 export function FloatingField({ label, value, onChange, type = "text", status, hint, action, inputRef, ...props }) {

@@ -287,7 +287,7 @@ The stack defined in [docker-compose.yml](file:///D:/Dot%20Net/SocialMediaWeb/do
 | `servicebus` | `mcr.microsoft.com/azure-messaging/servicebus-emulator:latest` | 5672, 5300 | `5672, 5300` | Emulates Azure Service Bus AMQP queue broker. |
 | `app` | Built from `./Dockerfile` (.NET 10 + React) | 8080 | `8080` | Combined web application hosting both frontend UI and backend API. |
 | `chat-functions`| Built from `./Backend/SocialMediaWeb.ChatFunctions/Dockerfile` | - | - | Background Azure Functions worker processing chat queues. |
-| `genai` *(optional)* | Built from `./Backend/GenAI/Dockerfile` (Python 3.12) | 50051 | `50051` | gRPC service providing AI-assisted caption and content generation. |
+| Writing assistants *(optional, in `app`)* | Microsoft Agent Framework in the .NET API | No extra port | No extra port | Calls NVIDIA NIM over HTTPS for post planning, drafting, review and revision. See [Agent workflows](AGENT_WORKFLOWS.md). |
 
 ### Inter-Container Networking & DNS Resolution
 When running `docker compose up`, Docker creates a custom bridge network named `socialmediaweb_default`. On this network:
@@ -422,10 +422,73 @@ When moving this project from local Docker Compose to Microsoft Azure cloud serv
 | Component | Local Docker Environment | Production Azure Deployment | Code / Configuration Changes Required |
 | :--- | :--- | :--- | :--- |
 | **Service Bus** | `servicebus-emulator` container with `infra/servicebus/config.json` | Azure Service Bus Namespace (Standard or Premium tier) | Replace connection string with Azure Service Bus Endpoint or configure Managed Identity (`DefaultAzureCredential`). |
-| **Blob Storage** | Azurite container (`devstoreaccount1`) | Azure Blob Storage Account | Set `ConnectionStrings:blobs` to `https://<account>.blob.core.windows.net/` and set `Blob:PublicBaseUrl` to Azure CDN or custom domain. |
+| **Blob Storage** | Azurite container (`devstoreaccount1`) | Azure Blob Storage Account (anonymous blob access can stay **disabled**) | Set `ConnectionStrings:blobs` to `https://<account>.blob.core.windows.net/` and keep `Blob:PublicBaseUrl=/api/PublicMedia`. Containers are created private and the API streams media through `PublicMediaController`. |
 | **Function Worker** | `chat-functions` container running in Docker | Azure Function App (Linux Container or App Service Plan) | Configure Application Settings: `AzureWebJobsStorage`, `ServiceBusConnection`, and `ConnectionStrings:Con`. |
 | **Database** | `sqlserver` container | Azure SQL Database or SQL Managed Instance | Update `ConnectionStrings:Con` to Azure SQL Server connection string with encrypted connection. |
 | **Authentication** | Shared secrets in `.env` | Azure Key Vault + Managed Identities (RBAC) | Grant `Azure Service Bus Data Receiver/Sender` and `Storage Blob Data Contributor` to the system-assigned managed identity. |
 
+### 8.1 Recommended .NET-only Azure topology
+
+Everything below is C#/.NET or a managed Azure service. ComfyUI (Python, local GPU image generation) is **not** deployed.
+
+| Piece | Azure service | Notes |
+|---|---|---|
+| API + React UI | **Azure Container Apps** running the root `Dockerfile` `final` target | That image already contains the built SPA in `wwwroot`. Container Apps ingress terminates HTTPS, so the Nginx image isn't needed. Listens on 8080. |
+| Background delivery | **Azure Functions** (.NET 10 isolated, Durable) from `Backend/SocialMediaWeb.ChatFunctions` | Use a Flex Consumption / Premium plan, or a container app built from its `Dockerfile`. Needs its own storage account for `AzureWebJobsStorage`. |
+| Database | **Azure SQL Database** | `Encrypt=True`. Enable Entra-only auth with managed identity where possible. |
+| Messaging | **Azure Service Bus** Standard | Create queues `post-notifications`, `friend-requests`, `chat-messages`, `verification-codes`, `image-generation`. |
+| Media | **Azure Storage** (Blob) | Keep "Allow blob anonymous access" off. |
+| Email | **Azure Communication Services Email** over SMTP (`smtp.azurecomm.net:587`) | Set `Smtp__Host`, `Smtp__Port=587`, `Smtp__UseStartTls=true`, `Smtp__Username`, `Smtp__Password`, `Smtp__FromAddress`. |
+| Secrets | **Key Vault** references in app settings | `JWT__Secret`, `GenAI__ApiKey`, `Smtp__Password`, `Admin__Password`, connection strings. |
+| AI images | `ImageGeneration__Provider=Nim` | Keeps image generation inside .NET; no GPU or Python host. |
+| AI cache *(optional)* | Azure Managed Redis | `Redis__ConnectionString=<host>:10000,ssl=True,password=...`. Without it the cache degrades to a no-op. |
+| Vector store *(optional)* | Chroma as a separate container app with an Azure Files volume | There is no managed Azure Chroma. Without it, "Ask feed" (RAG) returns *unavailable*; the rest of the app works. |
+
+### 8.2 Required API settings for Azure
+
+```
+ASPNETCORE_ENVIRONMENT=Production
+ConnectionStrings__Con=<Azure SQL, Encrypt=True>
+ConnectionStrings__blobs=https://<account>.blob.core.windows.net/
+ConnectionStrings__servicebus=<namespace>.servicebus.windows.net
+Blob__PublicBaseUrl=/api/PublicMedia
+JWT__Secret=<Key Vault: >=32 random chars>      # app refuses to start with the sample value
+JWT__ValidIssuer=https://<your-domain>
+JWT__ValidAudience=https://<your-domain>
+Security__AllowedOrigins__0=https://<your-domain>
+Security__TrustedNetworks__0=<Container Apps infrastructure subnet CIDR, e.g. 10.0.0.0/23>
+Database__ApplyMigrations=true                  # first rollout with ONE replica, or run a migrations bundle
+Admin__Email=... / Admin__Password=<Key Vault>
+Privacy__BusinessName / BusinessAddress / SupportEmail / PrivacyEmail / GrievanceOfficer
+Smtp__*  GenAI__*  ImageGeneration__Provider=Nim
+```
+
+**Forwarded headers.** Container Apps ingress connects from changing addresses inside the environment's infrastructure subnet. If you don't trust that range, every request appears to come from the proxy. All users would then share one per-IP rate-limit bucket, so one client's failed logins could lock everyone out. Deploy the environment into your own VNet so the subnet CIDR is known, then set `Security__TrustedNetworks__0`. `Security__TrustedProxies` still accepts single IPs (the Docker Compose Nginx uses `172.30.250.2`).
+
+**Health probes.** `/health` and `/alive` are mapped only in Development. In Azure, use the default TCP probe or an HTTP probe on `/`, which the SPA fallback answers with 200.
+
+### 8.3 Infrastructure-as-code and CI/CD
+
+`infra/azure/main.bicep` and `.github/workflows/{ci,deploy}.yml` implement this topology with ACR and GitHub Actions. They set every setting above, including `Security__TrustedNetworks__0` for the environment's subnet. See [Azure deployment with ACR and GitHub Actions](AZURE_CICD.md) for one-time setup. Two differences from the table: secrets are encrypted Container Apps secrets (not Key Vault), and the Functions worker runs as a container app. Redis and Chroma aren't provisioned.
+
+Still not in the repository: an Aspire AppHost publish profile for Azure. `SocialMediaWeb.AppHost` models only local emulators and a SQL container; it isn't ready for `azd up` without adding Azure SQL, secrets and the app settings above.
+
 ---
 *Document maintained for SocialButterfly (SocialMediaWeb) engineering team.*
+
+## AI image studio backend
+
+`ImageGeneration__Provider` selects where images are generated. Set it on both the API
+(status badge) and the Functions app (generation):
+
+- `ComfyUI` (default): a ComfyUI server at `Comfy__BaseUrl`, typically the developer's own GPU.
+- `Nim`: NVIDIA's hosted image API (`https://ai.api.nvidia.com/v1/genai/<model>`). No model
+  weights are stored in Azure. `ImageGeneration__Nim__Model` defaults to
+  `black-forest-labs/flux.2-klein-4b`, and `ImageGeneration__Nim__ApiKey` falls back to
+  `GenAI__ApiKey`, so a single NVIDIA key in Key Vault can serve both writing and images.
+  Requests snap to the model's supported sizes: portrait 768x1152 becomes 832x1248 on
+  FLUX.2-klein. Results are stored as JPEG.
+
+The build.nvidia.com hosted endpoints are a trial service. Review NVIDIA's terms or plan
+before production use. On 2026-11-02 `flux.1-schnell` timed out (HTTP 504) while
+`flux.2-klein-4b` answered in about 2 seconds.

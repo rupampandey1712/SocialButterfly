@@ -6,9 +6,9 @@
 
 .postPageCard {
   overflow: hidden;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 4px;
-  background: var(--ig-surface);
+  background: var(--sb-surface);
 }
 
 .postPageCard .postDetail {
@@ -31,7 +31,7 @@
 }
 
 .postPageMissing p {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
 }
 
 @media (max-width: 767px) {

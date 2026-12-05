@@ -7,7 +7,7 @@
   justify-content: center;
   background: #1a1a1a;
   color: #fff;
-  animation: storyViewerIn 260ms var(--ig-ease) both;
+  animation: storyViewerIn 260ms var(--sb-ease) both;
 }
 
 .storyViewer.isClosing {
@@ -42,7 +42,7 @@
   background: none;
   color: #fff;
   cursor: pointer;
-  transition: transform 220ms var(--ig-ease-spring);
+  transition: transform 220ms var(--sb-ease-spring);
 }
 
 .storyViewerClose:hover { transform: rotate(90deg) scale(1.1); }
@@ -72,8 +72,8 @@
   transform-style: preserve-3d;
 }
 
-.storyCard.enter-next { animation: cubeInNext 480ms var(--ig-ease) both; }
-.storyCard.enter-prev { animation: cubeInPrev 480ms var(--ig-ease) both; }
+.storyCard.enter-next { animation: cubeInNext 480ms var(--sb-ease) both; }
+.storyCard.enter-prev { animation: cubeInPrev 480ms var(--sb-ease) both; }
 
 @keyframes cubeInNext {
   from { opacity: 0.3; transform: translateX(45%) rotateY(-50deg) scale(0.86); transform-origin: left center; }
@@ -230,7 +230,7 @@
   font-weight: 600;
   text-align: center;
   backdrop-filter: blur(6px);
-  animation: fadeUp 400ms var(--ig-ease) 200ms both;
+  animation: fadeUp 400ms var(--sb-ease) 200ms both;
 }
 
 .storyPausedBadge {
@@ -240,7 +240,7 @@
   padding: 14px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.45);
-  animation: checkIn 300ms var(--ig-ease-spring) both;
+  animation: checkIn 300ms var(--sb-ease-spring) both;
 }
 
 .storyPausedBadge svg { font-size: 36px; }
@@ -282,12 +282,12 @@
   background: none;
   color: #fff;
   cursor: pointer;
-  transition: transform 200ms var(--ig-ease-spring);
+  transition: transform 200ms var(--sb-ease-spring);
 }
 
 .storyReply button:active { transform: scale(0.8); }
 .storyReply button svg { font-size: 28px; }
-.storyReply button.isLiked { color: var(--ig-red); animation: heartPop 450ms var(--ig-ease-spring); }
+.storyReply button.isLiked { color: var(--sb-red); animation: heartPop 450ms var(--sb-ease-spring); }
 
 .storySeenBy {
   display: inline-flex;
@@ -335,9 +335,9 @@
   flex-direction: column;
   max-height: 60%;
   border-radius: 16px 16px 0 0;
-  background: var(--ig-surface);
-  color: var(--ig-text);
-  animation: sheetIn 320ms var(--ig-ease) both;
+  background: var(--sb-surface);
+  color: var(--sb-text);
+  animation: sheetIn 320ms var(--sb-ease) both;
 }
 
 .storyViewersSheet header {
@@ -345,14 +345,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--ig-border-soft);
+  border-bottom: 1px solid var(--sb-border-soft);
 }
 
 .storyViewersSheet header button {
   display: flex;
   border: 0;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   cursor: pointer;
 }
 
@@ -363,7 +363,7 @@
 
 .storyViewersList p {
   padding: 24px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
   text-align: center;
 }
@@ -373,10 +373,10 @@
   align-items: center;
   gap: 12px;
   padding: 8px 16px;
-  color: var(--ig-text);
+  color: var(--sb-text);
 }
 
-.storyViewerRow:hover { background: var(--ig-surface-hover); }
+.storyViewerRow:hover { background: var(--sb-surface-hover); }
 
 .storyViewerRow span {
   display: flex;
@@ -385,7 +385,7 @@
 }
 
 .storyViewerRow time {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
 }
 
@@ -397,7 +397,7 @@
   border: 0;
   background: none;
   cursor: pointer;
-  transition: transform 300ms var(--ig-ease), opacity 300ms ease;
+  transition: transform 300ms var(--sb-ease), opacity 300ms ease;
   animation: fadeIn 400ms ease 150ms both;
 }
 
@@ -442,7 +442,7 @@
   display: flex;
   padding: 2px;
   border-radius: 50%;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
 }
 
 .storyPreviewRing.isSeen { background: rgba(255, 255, 255, 0.5); }
@@ -466,7 +466,7 @@
   .storyNav { display: none; }
 }
 
-/* Story soundtrack chip sits under the header, like Instagram's music sticker. */
+/* Story soundtrack chip sits under the header as a music sticker. */
 .storyMedia .soundtrackChip {
   top: 64px;
   left: 12px;

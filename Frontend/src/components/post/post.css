@@ -4,7 +4,7 @@
   width: 100%;
   margin-bottom: 20px;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--ig-border-soft);
+  border-bottom: 1px solid var(--sb-border-soft);
 }
 
 .postHeader {
@@ -23,7 +23,7 @@
 
 .postAuthorName,
 .postCaptionName {
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -36,12 +36,12 @@
 
 .postAuthor:hover .postAuthorName,
 .postCaptionName:hover {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
 }
 
 .postDot,
 .postTime {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
 }
 
@@ -59,7 +59,7 @@
   justify-content: center;
   overflow: hidden;
   min-height: 240px;
-  border: 1px solid var(--ig-border-soft);
+  border: 1px solid var(--sb-border-soft);
   border-radius: 6px;
   background: #000;
   user-select: none;
@@ -72,7 +72,7 @@
   object-fit: cover;
   opacity: 0;
   transform: scale(1.02);
-  transition: opacity 400ms ease, transform 600ms var(--ig-ease);
+  transition: opacity 400ms ease, transform 600ms var(--sb-ease);
 }
 
 .postMediaContent.isLoaded {
@@ -129,7 +129,7 @@
   font-size: 110px !important;
   filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.35));
   pointer-events: none;
-  animation: heartBurst 900ms var(--ig-ease) forwards;
+  animation: heartBurst 900ms var(--sb-ease) forwards;
 }
 
 @keyframes heartBurst {
@@ -148,7 +148,7 @@
   min-height: 280px;
   padding: 32px;
   border-radius: 6px;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   color: #fff;
   font-size: 22px;
   font-weight: 600;
@@ -174,7 +174,7 @@
 }
 
 .postLikeButton.isLiked {
-  color: var(--ig-red);
+  color: var(--sb-red);
 }
 
 .postLikeButton.isLiked:hover {
@@ -183,7 +183,7 @@
 
 .heartPop {
   display: inline-flex;
-  animation: heartPop 450ms var(--ig-ease-spring);
+  animation: heartPop 450ms var(--sb-ease-spring);
 }
 
 @keyframes heartPop {
@@ -205,7 +205,7 @@
 
 .countBump {
   display: inline-block;
-  animation: countBump 320ms var(--ig-ease);
+  animation: countBump 320ms var(--sb-ease);
 }
 
 @keyframes countBump {
@@ -226,7 +226,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
   cursor: pointer;
 }
@@ -249,7 +249,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 14px;
 }
 
@@ -262,7 +262,7 @@
 .postDetail {
   display: flex;
   height: min(88vh, 860px);
-  background: var(--ig-surface);
+  background: var(--sb-surface);
 }
 
 .postDetail.noMedia {
@@ -293,7 +293,7 @@
   flex: 0 0 405px;
   flex-direction: column;
   min-width: 0;
-  border-left: 1px solid var(--ig-border-soft);
+  border-left: 1px solid var(--sb-border-soft);
 }
 
 .postDetail.noMedia .postDetailSide {
@@ -303,7 +303,7 @@
 
 .postDetailHeader {
   padding: 14px 16px;
-  border-bottom: 1px solid var(--ig-border-soft);
+  border-bottom: 1px solid var(--sb-border-soft);
 }
 
 .postDetailComments {
@@ -332,17 +332,33 @@
 }
 
 .commentBody time {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
 }
 
+.commentMeta { display: flex; align-items: center; gap: 12px; }
+.commentReport {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sb-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease, color 140ms ease;
+}
+.commentRow:hover .commentReport, .commentReport:focus-visible { opacity: 1; }
+.commentReport:hover { color: var(--danger-text); }
+@media (hover: none) { .commentReport { opacity: 1; } }
+
 .commentNew {
-  animation: commentIn 420ms var(--ig-ease-spring) both;
+  animation: commentIn 420ms var(--sb-ease-spring) both;
 }
 
 @keyframes commentIn {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); background: #e8f4fd; }
-  60% { background: #e8f4fd; }
+  from { opacity: 0; transform: translateY(12px) scale(0.98); background: var(--brand-tint); }
+  60% { background: var(--brand-tint); }
   to { opacity: 1; transform: none; background: transparent; }
 }
 
@@ -363,26 +379,26 @@
 
 .postDetailEmpty p {
   margin: 0;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
 }
 
 .postDetailFooter {
   padding: 6px 16px 0;
-  border-top: 1px solid var(--ig-border-soft);
+  border-top: 1px solid var(--sb-border-soft);
 }
 
 .postDetailTime {
   display: block;
   margin-bottom: 12px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
 }
 
 .postDetailForm {
   margin: 0 -16px;
   padding: 8px 16px;
-  border-top: 1px solid var(--ig-border-soft);
+  border-top: 1px solid var(--sb-border-soft);
 }
 
 /* ---------- Options sheet ---------- */
@@ -397,16 +413,16 @@
   min-height: 48px;
   padding: 4px 8px;
   border: 0;
-  border-top: 1px solid var(--ig-border-soft);
+  border-top: 1px solid var(--sb-border-soft);
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 14px;
   cursor: pointer;
   transition: background 150ms ease;
 }
 
 .postOption:first-child { border-top: 0; }
-.postOption:hover { background: var(--ig-surface-hover); }
+.postOption:hover { background: var(--sb-surface-hover); }
 .postOption.danger { color: var(--social-danger); font-weight: 700; }
 
 /* ---------- Feed skeleton ---------- */
@@ -435,3 +451,4 @@
   .postMedia { border-radius: 0; border-left: 0; border-right: 0; margin: 0 -12px; }
   .postTextOnly { border-radius: 0; margin: 0 -12px; }
 }
+.postRecommendationReason { padding: 0 4px 8px; margin: 0; color: var(--sb-muted); font-size: 12px; }

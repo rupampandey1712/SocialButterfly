@@ -9,6 +9,7 @@ import {
   DeleteOutlineRounded,
   FavoriteBorderRounded,
   FavoriteRounded,
+  MusicNoteRounded,
   PauseRounded,
   PlayArrowRounded,
   SendRounded,
@@ -18,6 +19,8 @@ import {
 } from "@mui/icons-material";
 import AppLogo from "../logo/AppLogo";
 import PostSoundtrack from "../media/PostSoundtrack";
+import useAttachment from "../attachments/useAttachment";
+import AttachmentPicker from "../attachments/AttachmentPicker";
 import { useGlobalMute } from "../media/useMediaPlayback";
 import { playback } from "../../utils/media";
 import { showToast } from "../toast/Toaster";
@@ -34,13 +37,15 @@ import {
 } from "../../utils/stories";
 import "./storyViewer.css";
 
-/** Starts on the first unseen story of a group, like Instagram. */
+/** Starts on the first unseen story of a group. */
 function firstUnseen(group) {
   const index = group.stories.findIndex((s) => !s.seen);
   return index === -1 ? 0 : index;
 }
 
 export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
+  const attachment = useAttachment();
+  const [sendingReply, setSendingReply] = useState(false);
   const viewer = getCurrentUser();
   const [groupIndex, setGroupIndex] = useState(startIndex);
   const [storyIndex, setStoryIndex] = useState(() => firstUnseen(groups[startIndex]));
@@ -63,10 +68,10 @@ export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
   const mediaType = getMediaType(story?.mediaPath);
   const isOwn = group?.isOwn;
   const isTyping = reply.length > 0;
-  const effectivePaused = isPaused || !isLoaded || isTyping || viewers !== null;
+  const effectivePaused = isPaused || !isLoaded || isTyping || viewers !== null || Boolean(attachment.file) || sendingReply;
   const hasMusic = Boolean(story?.musicPath);
 
-  // Opening a story is a tap, so sound can start right away (as on Instagram).
+  // Opening a story is a tap, so sound can start right away.
   useEffect(() => {
     playback.setMuted(false);
   }, []);
@@ -109,6 +114,7 @@ export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
     setIsLoaded(false);
     setDuration(STORY_IMAGE_DURATION_MS);
     setReply("");
+    attachment.remove();
     if (!isOwn && !story.seen && viewer.id) {
       markStoryViewed(story.id, viewer.id).catch(() => {});
       onSeen?.(group.user.id, story.id);
@@ -126,10 +132,12 @@ export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
 
   useEffect(() => {
     const onKey = (event) => {
+      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target.tagName === "INPUT") {
         if (event.key === "Escape") event.target.blur();
         return;
       }
+      if (event.target.closest?.("button, audio, video")) { if (event.key === "Escape") close(); return; }
       if (event.key === "ArrowRight") next();
       else if (event.key === "ArrowLeft") prev();
       else if (event.key === "Escape") close();
@@ -148,7 +156,8 @@ export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
   }, [next, prev, close]);
 
   // Press and hold pauses; a quick tap navigates.
-  const onPointerDown = () => {
+  const onPointerDown = (event) => {
+    if (event.target.closest("audio")) return;
     wasHold.current = false;
     holdTimer.current = setTimeout(() => {
       wasHold.current = true;
@@ -157,6 +166,7 @@ export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
   };
 
   const onPointerUp = (event) => {
+    if (event.target.closest("audio")) return;
     clearTimeout(holdTimer.current);
     if (wasHold.current) {
       setIsPaused(false);
@@ -169,17 +179,20 @@ export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
 
   const sendReply = async (content) => {
     const text = content.trim();
-    if (!text) return;
+    if ((!text && !attachment.file) || sendingReply) return;
+    setSendingReply(true);
     try {
+      const media = await attachment.upload();
       await axios.post(
         getApiUrl("/api/Chat"),
-        { receiverId: group.user.id, content: `Replied to your story: ${text}` }
+        { receiverId: group.user.id, content: `Replied to your story${text ? `: ${text}` : ""}`, ...(media ? { attachmentId: media.id } : {}) }
       );
       showToast(`Sent to ${group.user.name}`);
       setReply("");
+      attachment.clear();
     } catch {
       showToast("Couldn't send your reply");
-    }
+    } finally { setSendingReply(false); }
   };
 
   const react = () => {
@@ -263,7 +276,7 @@ export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
               <time>{timeAgo(story.createdAt)}</time>
             </Link>
             <div className="storyControls">
-              {(mediaType === "video" || hasMusic) && (
+              {(mediaType === "video" || mediaType === "audio" || hasMusic) && (
                 <button type="button" onClick={toggleMuted} aria-label={isMuted ? "Unmute" : "Mute"}>
                   {isMuted ? <VolumeOffRounded /> : <VolumeUpRounded />}
                 </button>
@@ -301,6 +314,10 @@ export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
                 }}
                 onError={() => setIsLoaded(true)}
               />
+            ) : mediaType === "audio" ? (
+              <div className="storyAudio"><MusicNoteRounded /><audio key={story.id} ref={videoRef} src={story.mediaPath} controls muted={isMuted} autoPlay
+                onLoadedMetadata={(event) => { setDuration(Number.isFinite(event.currentTarget.duration) ? Math.max(1000, event.currentTarget.duration * 1000) : 60000); setIsLoaded(true); }}
+                onPlay={() => setIsPaused(false)} onPause={() => setIsPaused(true)} onError={() => setIsLoaded(true)} /></div>
             ) : (
               <img
                 key={story.id}
@@ -335,6 +352,7 @@ export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
               </button>
             ) : (
               <form className="storyReply" onSubmit={(e) => { e.preventDefault(); sendReply(reply); }}>
+                <AttachmentPicker value={attachment} disabled={sendingReply} />
                 <input
                   value={reply}
                   onChange={(e) => setReply(e.target.value)}
@@ -342,8 +360,8 @@ export default function StoryViewer({ groups, startIndex, onClose, onSeen }) {
                   aria-label="Reply to story"
                   maxLength={500}
                 />
-                {reply.trim() ? (
-                  <button type="submit" aria-label="Send reply"><SendRounded /></button>
+                {reply.trim() || attachment.file ? (
+                  <button type="submit" aria-label="Send reply" disabled={sendingReply}><SendRounded /></button>
                 ) : (
                   <button type="button" onClick={react} className={liked[story.id] ? "isLiked" : ""} aria-label="Like story">
                     {liked[story.id] ? <FavoriteRounded /> : <FavoriteBorderRounded />}

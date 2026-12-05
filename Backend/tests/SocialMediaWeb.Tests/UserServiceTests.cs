@@ -16,7 +16,7 @@ public class UserServiceTests
         var service = CreateService(context);
 
         await service.RegisterAsync(new UserRegistrationDto
-        {
+        { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1), 
             Name = "New User",
             Email = "new@test.com",
             Password = "Password123"
@@ -38,7 +38,7 @@ public class UserServiceTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             service.RegisterAsync(new UserRegistrationDto
-            {
+            { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1), 
                 Email = "exists@test.com",
                 Password = "Password123"
             }));

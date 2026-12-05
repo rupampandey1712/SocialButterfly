@@ -41,6 +41,14 @@ namespace SocialMediaWeb.Controllers
 
         private string ClientIp => BotGate.ClientIp(HttpContext);
 
+        private object RequireMfa(MfaRequiredException mfa)
+        {
+            var tokens = HttpContext.RequestServices.GetRequiredService<MfaChallengeTokens>();
+            MfaChallengeTokens.SetCookie(Response, tokens.Issue(mfa.UserId, mfa.SessionVersion),
+                AuthCookies.UseSecureCookies(Request, _environment));
+            return new { mfaRequired = true };
+        }
+
         /// <summary>
         /// Puts the JWT in the HttpOnly session cookie and strips it from the JSON body,
         /// so the token is never exposed to page scripts.
@@ -77,7 +85,9 @@ namespace SocialMediaWeb.Controllers
                     username = settings.Username,
                     imagePath = settings.ImagePath,
                     theme = settings.Theme,
-                    role = User.IsAdmin() ? "Admin" : "User"
+                    role = User.IsAdmin() || User.AdminMfaPending() ? "Admin" : "User",
+                    // The account is an administrator but must turn on two-factor authentication first.
+                    adminMfaRequired = User.AdminMfaPending()
                 });
             }
             catch (KeyNotFoundException)
@@ -101,12 +111,12 @@ namespace SocialMediaWeb.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromForm] UserRegistrationDto registrationDto)
         {
-            if (_botGate.IsHoneypotTripped(HttpContext, registrationDto.Website))
+            if (await _botGate.IsHoneypotTrippedAsync(HttpContext, registrationDto.Website))
             {
                 return BadRequest("We couldn't create your account. Please try again.");
             }
 
-            if (_botGate.Check(HttpContext, "register", null) is { } challenge)
+            if (await _botGate.CheckAsync(HttpContext, "register", null) is { } challenge)
             {
                 return challenge;
             }
@@ -114,6 +124,18 @@ namespace SocialMediaWeb.Controllers
             try
             {
                 var result = await _userService.RegisterWithResultAsync(registrationDto);
+                try
+                {
+                    result.Verification = await _verification.SendCodeAsync(new SendCodeRequestDto
+                    {
+                        Target = result.VerificationTarget, Purpose = VerificationPurposes.Verify
+                    });
+                }
+                catch (InvalidOperationException)
+                {
+                    // The account exists but remains locked. Resend can recover delivery later.
+                    result.VerificationError = "Your account was created, but we couldn't send the email. Please request another code.";
+                }
                 return Ok(result);
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
@@ -130,14 +152,14 @@ namespace SocialMediaWeb.Controllers
             var accountKey = BotDefense.AccountKey(authenticationDto.Identifier ?? authenticationDto.Email);
             const string genericFailure = "Sorry, your password was incorrect. Please double-check your password.";
 
-            if (_botGate.IsHoneypotTripped(HttpContext, authenticationDto.Website))
+            if (await _botGate.IsHoneypotTrippedAsync(HttpContext, authenticationDto.Website))
             {
                 // Looks like an ordinary failure so the bot learns nothing.
-                _botGate.Defense.RecordFailure(ClientIp, accountKey);
+                await _botGate.Defense.RecordFailureAsync(ClientIp, accountKey);
                 return StatusCode(StatusCodes.Status401Unauthorized, genericFailure);
             }
 
-            if (_botGate.Check(HttpContext, "login", accountKey) is { } challenge)
+            if (await _botGate.CheckAsync(HttpContext, "login", accountKey) is { } challenge)
             {
                 return challenge;
             }
@@ -145,12 +167,22 @@ namespace SocialMediaWeb.Controllers
             try
             {
                 var userResponseDto = await _userService.LoginAsync(authenticationDto);
-                _botGate.Defense.RecordSuccess(ClientIp, accountKey);
+                await _botGate.Defense.RecordSuccessAsync(ClientIp, accountKey);
                 return Ok(SignIn(userResponseDto));
+            }
+            catch (MfaRequiredException mfa)
+            {
+                // The password was right; the second factor comes next (POST /api/Account/mfa/verify).
+                await _botGate.Defense.RecordSuccessAsync(ClientIp, accountKey);
+                return Ok(RequireMfa(mfa));
+            }
+            catch (EmailConfirmationRequiredException ex)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new { code = "email_confirmation_required", target = ex.Target, message = ex.Message });
             }
             catch (Exception ex)
             {
-                _botGate.Defense.RecordFailure(ClientIp, accountKey);
+                await _botGate.Defense.RecordFailureAsync(ClientIp, accountKey);
                 return StatusCode(StatusCodes.Status401Unauthorized, ex is ArgumentException ? ex.Message : genericFailure);
             }
         }
@@ -169,12 +201,12 @@ namespace SocialMediaWeb.Controllers
         [HttpPost("code/send")]
         public async Task<ActionResult<SendCodeResponseDto>> SendCode([FromBody] SendCodeRequestDto request)
         {
-            if (_botGate.IsHoneypotTripped(HttpContext, request.Website))
+            if (await _botGate.IsHoneypotTrippedAsync(HttpContext, request.Website))
             {
                 return BadRequest("We couldn't send a code right now.");
             }
 
-            if (_botGate.Check(HttpContext, "code-send", BotDefense.AccountKey(request.Target)) is { } challenge)
+            if (await _botGate.CheckAsync(HttpContext, "code-send", BotDefense.AccountKey(request.Target)) is { } challenge)
             {
                 return challenge;
             }
@@ -200,12 +232,12 @@ namespace SocialMediaWeb.Controllers
         public async Task<IActionResult> ConfirmCode([FromBody] ConfirmCodeRequestDto request)
         {
             var accountKey = BotDefense.AccountKey(request.Target);
-            if (_botGate.IsHoneypotTripped(HttpContext, request.Website))
+            if (await _botGate.IsHoneypotTrippedAsync(HttpContext, request.Website))
             {
                 return StatusCode(StatusCodes.Status401Unauthorized, "That code isn't valid. Check it and try again.");
             }
 
-            if (_botGate.Check(HttpContext, "code-confirm", accountKey) is { } challenge)
+            if (await _botGate.CheckAsync(HttpContext, "code-confirm", accountKey) is { } challenge)
             {
                 return challenge;
             }
@@ -213,12 +245,21 @@ namespace SocialMediaWeb.Controllers
             try
             {
                 var session = await _verification.ConfirmCodeAsync(request);
-                _botGate.Defense.RecordSuccess(ClientIp, accountKey);
+                await _botGate.Defense.RecordSuccessAsync(ClientIp, accountKey);
                 return session == null ? Ok(new { verified = true }) : Ok(SignIn(session));
+            }
+            catch (MfaRequiredException mfa)
+            {
+                await _botGate.Defense.RecordSuccessAsync(ClientIp, accountKey);
+                return Ok(RequireMfa(mfa));
+            }
+            catch (EmailConfirmationRequiredException ex)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new { code = "email_confirmation_required", target = ex.Target, message = ex.Message });
             }
             catch (UnauthorizedAccessException ex)
             {
-                _botGate.Defense.RecordFailure(ClientIp, accountKey);
+                await _botGate.Defense.RecordFailureAsync(ClientIp, accountKey);
                 return StatusCode(StatusCodes.Status401Unauthorized, ex.Message);
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
@@ -241,6 +282,7 @@ namespace SocialMediaWeb.Controllers
         }
 
         [HttpPut("me/settings")]
+        [EnableRateLimiting("uploads")]
         public async Task<ActionResult<UserSettingsDto>> UpdateSettings([FromForm] UpdateSettingsDto dto)
         {
             try
@@ -274,6 +316,7 @@ namespace SocialMediaWeb.Controllers
 
         /// <summary>Legacy profile update; only the signed-in user (or an admin) can update an account.</summary>
         [HttpPut]
+        [EnableRateLimiting("uploads")]
         public async Task<ActionResult<UserSettingsDto>> UpdateUser([FromForm] UserUpdateDto userUpdateDto)
         {
             if (userUpdateDto.Id != User.RequireUserId() && !User.IsAdmin())

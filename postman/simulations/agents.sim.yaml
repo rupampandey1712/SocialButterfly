@@ -1,0 +1,8 @@
+simulation: agents-local
+routing: path
+mocks:
+  - name: NVIDIA NIM chat and embeddings
+    routeKey: nim
+    origin:
+      - integrate.api.nvidia.com
+    path: postman/mocks/nim-chat/config.yaml

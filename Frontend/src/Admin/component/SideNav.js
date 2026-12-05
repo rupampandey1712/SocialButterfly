@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import AdminNavbar from '../component/AdminNavbar';
-import { Icon } from '@iconify/react';
+import { Icon } from './LocalIcon';
+import { logout } from '../../utils/session';
 import AppLogo from '../../components/logo/AppLogo';
 
 const navItems = [
     { to: '/', label: 'Dashboard', icon: 'material-symbols:dashboard-outline-rounded' },
     { to: '/settings', label: 'Settings', icon: 'material-symbols:settings-outline-rounded' },
-    { to: '/tables', label: 'Users', icon: 'material-symbols:table-chart-outline-rounded' },
+    { to: '/reports', label: 'Reports', icon: 'material-symbols:flag-outline-rounded' },
+    { to: '/users', label: 'Accounts', icon: 'material-symbols:groups' },
     { to: '/maps', label: 'Maps', icon: 'material-symbols:map-outline-rounded' },
     { to: '/calendar', label: 'Calendar', icon: 'material-symbols:calendar-month-outline-rounded' },
+    { to: '/guardian-reviews', label: 'Guardian reviews', icon: 'material-symbols:groups' },
 ];
 
 
@@ -51,9 +54,7 @@ export const Sidenav=()=> {
                         <ul className="admin-nav-list absolute bottom-0 left-0 right-0">
                             <li>
                                 <a
-                                    href="https://material-tailwind.com/documentation/quick-start"
-                                    target="_blank"
-                                    rel="noreferrer"
+                                    href="/legal/business"
                                     className="admin-nav-link"
                                 >
                                     <Icon icon="material-symbols:help-outline-rounded" width="21" />
@@ -62,9 +63,8 @@ export const Sidenav=()=> {
                             </li>
                             <li>
                                 <a
-                                    href="https://www.creative-tim.com/product/material-tailwind-dashboard-react"
-                                    target="_blank"
-                                    rel="noreferrer"
+                                    href="/login"
+                                    onClick={(event) => { event.preventDefault(); logout(); }}
                                     className="admin-nav-link"
                                 >
                                     <Icon icon="material-symbols:logout-rounded" width="21" />

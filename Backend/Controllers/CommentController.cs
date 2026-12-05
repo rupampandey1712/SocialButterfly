@@ -40,7 +40,7 @@ namespace SocialMediaWeb.Controllers
         {
             try
             {
-                var comments = await _service.GetPostCommentsAsync(postId);
+                var comments = await _service.GetPostCommentsAsync(postId, User.GetUserId());
                 return Ok(comments);
 
             }

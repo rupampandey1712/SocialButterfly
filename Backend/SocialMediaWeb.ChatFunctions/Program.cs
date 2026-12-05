@@ -26,11 +26,11 @@ var host = new HostBuilder()
         services.AddSingleton(new BlobServiceClient(storageConnection));
         services.AddScoped<IBlobStorageService, BlobStorageService>();
         services.AddScoped<IStoryService, StoryService>();
-        services.AddSingleton<IVerificationSender, LoggingVerificationSender>();
+        services.AddSingleton<IVerificationSender, SmtpVerificationSender>();
 
-        // AI image studio: ComfyUI runs on the host GPU (Comfy:BaseUrl), results go to Blob Storage.
-        services.AddHttpClient(ComfyUiClient.HttpClientName, client => ComfyUiClient.Configure(client, context.Configuration));
-        services.AddSingleton<ComfyUiClient>();
+        // AI image studio: ImageGeneration:Provider picks ComfyUI on the host GPU (Comfy:BaseUrl) or
+        // NVIDIA's hosted API (ImageGeneration:Nim:*). Results go to Blob Storage.
+        services.AddImageGenerator(context.Configuration);
         services.AddScoped<ImageGenerationWorker>();
     })
     .Build();

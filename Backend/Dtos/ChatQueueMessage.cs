@@ -9,4 +9,5 @@ public sealed record ChatQueueMessage(
     int SenderId,
     int ReceiverId,
     string Content,
-    DateTime SentAt);
+    DateTime SentAt,
+    Guid? AttachmentId = null);

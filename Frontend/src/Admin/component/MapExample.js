@@ -1,22 +1,7 @@
-import { GoogleMap, LoadScript, Marker } from '@react-google-maps/api';
-
+import { GoogleMap, LoadScript } from "@react-google-maps/api";
+import { ExternalMediaNotice } from "../../components/privacy/PrivacyControls";
 export default function MapExample() {
-    const defaultCenter = {
-        lat: 40.748817,
-        lng: -73.985428,
-    };
-
-    return (
-        <div className="admin-card admin-map-card relative w-full">
-            <LoadScript googleMapsApiKey="AIzaSyCN5RsuQUGXEAd3TqNpEkHygtmhFxNiDZk">
-                <GoogleMap
-                    mapContainerClassName="admin-map"
-                    zoom={13}
-                    center={defaultCenter}
-                >
-                    <Marker key="location" position={defaultCenter} />
-                </GoogleMap>
-            </LoadScript>
-        </div>
-    );
+  const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+  if (!key) return <p>Google Maps is not configured. Configure a domain-restricted browser API key to enable the map.</p>;
+  return <ExternalMediaNotice label="Google Maps"><div className="admin-card admin-map-card"><LoadScript googleMapsApiKey={key}><GoogleMap mapContainerClassName="admin-map" zoom={4} center={{lat: 22.5, lng: 79}} /></LoadScript></div></ExternalMediaNotice>;
 }

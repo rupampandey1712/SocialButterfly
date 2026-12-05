@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import ExplorePosts from "./ExplorePosts";
+import AskFeed from "./AskFeed";
 import { SearchRounded, TravelExploreRounded } from "@mui/icons-material";
 import Topbar from "../../components/topbar/Topbar";
 import FollowButton from "../../components/follow/FollowButton";
@@ -14,8 +16,11 @@ export default function Explore() {
   const viewer = getCurrentUser();
   const [query, setQuery] = useState("");
   const [people, setPeople] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const mode = ["people", "ask"].includes(params.get("tab")) ? params.get("tab") : "posts";
 
   useEffect(() => {
+    if (mode !== "people") return;
     let isActive = true;
     const timer = setTimeout(() => {
       fetchPeople(viewer.id, query.trim())
@@ -23,22 +28,28 @@ export default function Explore() {
         .catch(() => isActive && setPeople([]));
     }, query ? 300 : 0);
     return () => { isActive = false; clearTimeout(timer); };
-  }, [query, viewer.id]);
+  }, [query, viewer.id, mode]);
 
   const others = people?.filter((p) => !p.isSelf) ?? null;
 
   return (
     <>
       <Topbar />
-      <div className="explorePage">
+      <main className="explorePage" id="main-content">
         <header className="exploreHeader igFadeUp">
           <span className="exploreIcon"><TravelExploreRounded /></span>
           <div>
-            <h1>Discover people</h1>
-            <p>Find friends, creators and new faces to follow.</p>
+            <h1>Explore</h1>
+            <p>{mode === "people" ? "Find friends, creators and new faces to follow." : "A little inspiration. A new perspective. Something for you."}</p>
           </div>
         </header>
 
+        <div className="exploreTabs" aria-label="Explore content">
+          <button type="button" aria-pressed={mode === "posts"} onClick={() => setParams({})}>For you</button>
+          <button type="button" aria-pressed={mode === "people"} onClick={() => setParams({ tab: "people" })}>People</button>
+          <button type="button" aria-pressed={mode === "ask"} onClick={() => setParams({ tab: "ask" })}>Ask your feed</button>
+        </div>
+        {mode === "posts" ? <ExplorePosts onFindPeople={() => setParams({ tab: "people" })} /> : mode === "ask" ? <AskFeed /> : <>
         <div className="exploreSearch igFadeUp" style={{ animationDelay: "60ms" }}>
           <SearchRounded />
           <input
@@ -86,7 +97,8 @@ export default function Explore() {
             </article>
           ))}
         </div>
-      </div>
+        </>}
+      </main>
     </>
   );
 }

@@ -1,5 +1,7 @@
 # SocialMediaWeb
 
+For a detailed walkthrough of the entire application, read the [complete project architecture guide](docs/COMPLETE_PROJECT_ARCHITECTURE.md). It covers startup, every feature area, data flows, database models, API routes, security, background jobs, AI, local development, and Azure deployment.
+
 SocialMediaWeb is a full-stack social media web application built with an ASP.NET Core Web API backend and a React frontend. It supports user authentication, social posts, comments, likes, friend requests, profile management, and an admin dashboard.
 
 ## Features
@@ -14,6 +16,7 @@ SocialMediaWeb is a full-stack social media web application built with an ASP.NE
 - Swagger UI for API testing in development
 - SQL Server database integration with Entity Framework Core
 - Asynchronous direct chat backed by Aspire-managed Azure Service Bus
+- Agent-assisted post creation and repurposing in AI Studio (plan, draft, review, refine)
 
 ## Tech Stack
 
@@ -136,7 +139,7 @@ Install the following before running the project:
 
 ## Docker Setup
 
-The root `Dockerfile` creates one application image (`ramp1712/socialmediaweb:latest`) containing both the React/Vite frontend and the ASP.NET Core backend. The compiled frontend is copied into the backend `wwwroot`, so a single ASP.NET Core container serves the UI, API, Swagger, and uploaded static files at port 8080. SQL Server remains a separate infrastructure dependency; the Python GenAI gRPC service is optional.
+The root `Dockerfile` builds the application image and a separate Nginx edge image. Nginx serves compiled React assets, terminates HTTPS and proxies pages/API requests to private Kestrel. SQL Server remains a separate infrastructure dependency. Optional writing assistants run inside the .NET API using Microsoft Agent Framework. See [the Nginx setup](docs/NGINX.md) for routing, limits and checks.
 
 1. Create a local environment file:
 
@@ -149,16 +152,17 @@ The root `Dockerfile` creates one application image (`ramp1712/socialmediaweb:la
 3. Build and start the core stack:
 
    ```bash
+   # First prepare TLS in PowerShell: ./scripts/Initialize-LocalHttps.ps1 -Trust
    docker compose up --build
    ```
 
 4. Open the combined application:
 
    ```text
-   http://localhost:8080
+   https://localhost:8443
    ```
 
-   The same container serves the React application, `/api`, `/Images`, `/posts`, and, in the development Compose configuration, `/swagger`.
+   Nginx serves the public HTTPS endpoint. The Compose API runs privately in Production with Swagger disabled; HTTP port 8080 redirects to HTTPS.
 
 5. If this is a fresh database, apply Entity Framework migrations against the SQL Server container before using the app:
 
@@ -166,11 +170,9 @@ The root `Dockerfile` creates one application image (`ramp1712/socialmediaweb:la
    dotnet ef database update --project Backend/SocialMediaWeb.csproj --connection "Server=localhost,1433;Database=SocialMedia;User Id=sa;Password=Change_this_password_123!;TrustServerCertificate=True;Encrypt=False;"
    ```
 
-6. Start the optional GenAI service when needed:
-
-   ```bash
-   docker compose --profile genai up --build
-   ```
+6. To enable writing assistants, set `GENAI_API_KEY` and `GENAI_MODEL` in `.env`,
+   then recreate the app with `docker compose up -d --build app`. `GENAI_BASE_URL`
+   defaults to NVIDIA NIM. No separate GenAI service is needed.
 
 ## Docker Hub image
 
@@ -233,9 +235,17 @@ for the full Azure Storage, Functions, Service Bus, Aspire, Docker, and code-pat
 
 ## GenAI Integration Notes
 
-For the proposed Python GenAI integration with NVIDIA NIM and gRPC, see:
+AI Studio includes post creation and repurposing workflows. Microsoft Agent
+Framework coordinates Planner, Writer, Reviewer and Editor agents. Review and edit
+the result, then open it in the existing post composer to share. The existing
+`POST /api/GenAi/generate-text` contract remains available.
 
-- [gRPC GenAI Integration Guide](docs/GRPC_GENAI_INTEGRATION.md)
+See [Agent workflows](docs/AGENT_WORKFLOWS.md) for configuration, API contracts,
+limits and reproducible tests. ComfyUI image generation remains independent.
+
+Explore also includes **Ask your feed**, using Chroma retrieval, Microsoft Agent
+Framework grounded answers and Redis caching. See [RAG and caching](docs/RAG_AND_CACHING.md)
+for setup, cache invalidation, API contracts and checks.
 
 ## Build
 
@@ -254,6 +264,32 @@ npm run build
 ```
 
 ## Security Notes
+
+The local Docker app now runs at **https://localhost:8443**; HTTP port 8080 redirects
+to HTTPS. Prepare the local certificate/private signing key with
+`./scripts/Initialize-LocalHttps.ps1 -Trust` before the first build on a new machine.
+See [the security audit and regression checks](docs/SECURITY_AUDIT.md).
+
+## Privacy and compliance
+
+Public policy pages live at `/legal/privacy`, `/legal/terms`, `/legal/refunds`, `/legal/cookies`, `/legal/business` and `/legal/accessibility`. Account export and deletion are under Settings → Privacy & data. Set the operator details (`PRIVACY_*`, `GUARDIAN_*`) in `.env` before any public launch; the pages show a visible warning while they are blank.
+
+- [20-point compliance checklist and launch review](docs/COMPLIANCE_CHECKLIST.md)
+- [Privacy API contract](docs/PRIVACY_API.md)
+- [Third-party providers and visual asset licences](docs/THIRD_PARTY_AND_ASSETS.md)
+- [Brand, copyright and trademark review](docs/BRAND_AND_IP_REVIEW.md)
+
+## Safety and moderation
+
+Accounts can be public or private (private: posts, stories and connections visible to friends only). Members can block each other; messages from non-friends arrive as message requests. Members report posts, comments, messages and accounts, and administrators review them at `/reports`, view any account at `/users`, remove content and suspend accounts, with every action audited. See [Safety and moderation](docs/SAFETY_AND_MODERATION.md) and [UI design](docs/UI_DESIGN.md).
+
+## Azure deployment
+
+Pull requests run tests through GitHub Actions. Pushes to `master` build both .NET images, push them to Azure Container Registry and deploy them to Azure Container Apps using `infra/azure/main.bicep`.
+
+- [ACR and GitHub Actions setup](docs/AZURE_CICD.md)
+- [System design review and launch gaps](docs/SYSTEM_DESIGN_REVIEW.md)
+- [Azure and Docker architecture](docs/AZURE_AND_DOCKER_ARCHITECTURE.md)
 
 - Do not commit production database credentials.
 - Do not use development JWT secrets in production.

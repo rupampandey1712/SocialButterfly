@@ -7,7 +7,7 @@ import "./media.css";
 const doubleTapMs = 260;
 
 /**
- * Instagram-style video: plays muted while mostly on screen and pauses when it
+ * Feed video: plays muted while mostly on screen and pauses when it
  * leaves; tap toggles play/pause, double-tap likes, the speaker is a global mute.
  * `silenced` keeps the video's own audio off (used when the post has a soundtrack).
  */

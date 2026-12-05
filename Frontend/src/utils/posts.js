@@ -2,6 +2,10 @@ import axios from "axios";
 import { getApiUrl } from "./api";
 
 export const POST_CREATED_EVENT = "posts:created";
+export async function fetchRecommended(viewerId, skip = 0, take = 10) {
+  const response = await axios.get(getApiUrl(`/api/Post/recommended?${new URLSearchParams({ skip, take })}`));
+  return response.data || [];
+}
 
 export async function fetchFeed(viewerId, skip = 0, take = 10) {
   const params = new URLSearchParams({ skip, take });
@@ -29,8 +33,8 @@ export async function fetchComments(postId) {
   return response.data || [];
 }
 
-export async function addComment(postId, userId, text) {
-  const response = await axios.post(getApiUrl("/api/Comment"), { postId, userId, text });
+export async function addComment(postId, userId, text, attachmentId, gifId) {
+  const response = await axios.post(getApiUrl("/api/Comment"), { postId, userId, text, ...(attachmentId ? { attachmentId } : {}), ...(gifId ? { gifId } : {}) });
   return response.data;
 }
 
@@ -42,9 +46,10 @@ export async function deletePost(postId, userId) {
  * The author comes from the JWT. `music` = { file, title, artist } adds a soundtrack to a
  * photo/video post; for a song post the main file is audio and title/artist describe it.
  */
-export async function createPost(userId, description, file, music, onProgress) {
+export async function createPost(userId, description, file, music, onProgress, altText) {
   const formData = new FormData();
   formData.append("Description", description);
+  if (altText?.trim()) formData.append("AltText", altText.trim());
   if (file) formData.append("ImageFile", file);
   if (music?.file) formData.append("MusicFile", music.file);
   if (music?.title) formData.append("MusicTitle", music.title);

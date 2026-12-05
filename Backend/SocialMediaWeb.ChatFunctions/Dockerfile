@@ -13,5 +13,6 @@ RUN dotnet publish Backend/SocialMediaWeb.ChatFunctions/SocialMediaWeb.ChatFunct
     --no-restore
 
 FROM mcr.microsoft.com/azure-functions/dotnet-isolated:4-dotnet-isolated10.0
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 WORKDIR /home/site/wwwroot
 COPY --from=build /app/publish .

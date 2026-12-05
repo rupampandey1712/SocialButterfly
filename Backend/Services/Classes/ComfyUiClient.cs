@@ -13,7 +13,7 @@ namespace SocialMediaWeb.Services.Classes
     /// Flux-schnell text-to-image graph (ComfyUI/flux-schnell-txt2img.json); point
     /// Comfy:WorkflowPath at another exported workflow and set Comfy:Nodes:* to its node ids.
     /// </summary>
-    public sealed class ComfyUiClient
+    public sealed class ComfyUiClient : Interfaces.IImageGenerator
     {
         public const string HttpClientName = "comfyui";
 
@@ -65,6 +65,20 @@ namespace SocialMediaWeb.Services.Classes
             }
         }
 
+        public string Provider => "comfyui";
+
+        public async Task<Interfaces.GeneratedImageData> GenerateAsync(string prompt, int width, int height, long seed,
+            TimeSpan timeout, CancellationToken cancellationToken)
+        {
+            if (!await IsOnlineAsync(cancellationToken))
+            {
+                throw new InvalidOperationException("The image generator is offline. Please try again later.");
+            }
+
+            var png = await GenerateAsync(BuildWorkflow(prompt, width, height, seed), timeout, cancellationToken);
+            return new Interfaces.GeneratedImageData(png, "png");
+        }
+
         /// <summary>Queues the workflow, waits for it and returns the PNG bytes.</summary>
         public async Task<byte[]> GenerateAsync(JsonObject workflow, TimeSpan timeout, CancellationToken cancellationToken)
         {
@@ -72,7 +86,7 @@ namespace SocialMediaWeb.Services.Classes
             var queueBody = await queueResponse.Content.ReadAsStringAsync(cancellationToken);
             if (!queueResponse.IsSuccessStatusCode)
             {
-                _logger.LogWarning("ComfyUI rejected the workflow: {Body}", queueBody.Length > 500 ? queueBody[..500] : queueBody);
+                _logger.LogWarning("ComfyUI rejected the workflow with HTTP {Status}", (int)queueResponse.StatusCode);
                 throw new InvalidOperationException("The image generator rejected this request.");
             }
 

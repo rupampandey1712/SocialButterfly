@@ -1,22 +1,12 @@
 import { useState } from "react";
 import { ChatBubbleOutlineRounded, Favorite, FavoriteBorder, SendOutlined } from "@mui/icons-material";
 import { formatCount } from "../../utils/time";
-import { showToast } from "../toast/Toaster";
-
-export function copyPostLink(postId) {
-  const url = `${window.location.origin}/p/${postId}`;
-  if (!navigator.clipboard) {
-    showToast(url);
-    return;
-  }
-  navigator.clipboard.writeText(url).then(
-    () => showToast("Link copied to clipboard"),
-    () => showToast(url)
-  );
-}
+import SharePostModal from "./SharePostModal";
+export { copyPostLink } from "../../utils/sharing";
 
 export default function PostActions({ post, onLike, onComment }) {
   const [popKey, setPopKey] = useState(0);
+  const [sharing, setSharing] = useState(false);
 
   const handleLike = () => {
     setPopKey((key) => key + 1);
@@ -40,7 +30,7 @@ export default function PostActions({ post, onLike, onComment }) {
         <button type="button" className="igIconButton" onClick={onComment} aria-label="Comment">
           <ChatBubbleOutlineRounded style={{ transform: "scaleX(-1)" }} />
         </button>
-        <button type="button" className="igIconButton" onClick={() => copyPostLink(post.id)} aria-label="Share">
+        <button type="button" className="igIconButton" onClick={() => setSharing(true)} aria-label="Share">
           <SendOutlined style={{ transform: "rotate(-24deg) translateY(-2px)" }} />
         </button>
       </div>
@@ -53,6 +43,7 @@ export default function PostActions({ post, onLike, onComment }) {
           <span className="postLikesEmpty">Be the first to <b>like this</b></span>
         )}
       </div>
+      {sharing && <SharePostModal post={post} onClose={() => setSharing(false)} />}
     </>
   );
 }

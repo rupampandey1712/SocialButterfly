@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowBackRounded, CheckRounded, PhotoLibraryOutlined } from "@mui/icons-material";
 import AnimatedModal from "../modal/AnimatedModal";
+import EmojiPicker from "../emoji/EmojiPicker";
 import MusicPicker, { isAudioFile, titleFromFile } from "../media/MusicPicker";
 import MusicPlayer from "../media/MusicPlayer";
 import { apiError } from "../../utils/account";
@@ -8,28 +9,31 @@ import { createPost } from "../../utils/posts";
 import { getCurrentUser } from "../../utils/session";
 import { DEFAULT_AVATAR } from "../../utils/image";
 import { showToast } from "../toast/Toaster";
+import { isSubmitKey } from "../../utils/keyboard";
 import "./createPost.css";
 
 const maxCaptionLength = 2200;
 const maxFileBytes = 80 * 1024 * 1024;
 
 /**
- * Instagram's create flow: pick a photo, video or song -> caption (+ optional music)
+ * Create flow: pick a photo, video or song -> caption (+ optional music)
  * -> share. Files go to Azure Blob Storage ("post-images" / "music") and a PostCreated
  * event goes to Service Bus so friends are notified by the Functions worker.
  */
-export default function CreatePostModal({ onClose }) {
+export default function CreatePostModal({ onClose, initialCaption = "", initialMode = "select" }) {
   const user = getCurrentUser();
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
-  const [step, setStep] = useState("select");
-  const [caption, setCaption] = useState("");
+  const [step, setStep] = useState(initialCaption || initialMode === "details" ? "details" : "select");
+  const [caption, setCaption] = useState(initialCaption.slice(0, maxCaptionLength));
+  const [altText, setAltText] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [status, setStatus] = useState("idle");
   const [music, setMusic] = useState(null);
   const [songInfo, setSongInfo] = useState({ title: "", artist: "" });
   const [progress, setProgress] = useState(0);
   const inputRef = useRef(null);
+  const captionRef = useRef(null);
   const isSong = isAudioFile(file);
 
   useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
@@ -58,7 +62,7 @@ export default function CreatePostModal({ onClose }) {
     setStatus("sharing");
     try {
       const soundtrack = isSong ? { title: songInfo.title.trim(), artist: songInfo.artist.trim() } : music;
-      await createPost(user.id, caption.trim(), file, soundtrack, setProgress);
+      await createPost(user.id, caption.trim(), file, soundtrack, setProgress, altText);
       setStatus("done");
       setTimeout(close, 1400);
     } catch (error) {
@@ -70,6 +74,7 @@ export default function CreatePostModal({ onClose }) {
 
   const goBack = () => {
     setFile(null);
+    setAltText("");
     setPreviewUrl(null);
     setMusic(null);
     setStep("select");
@@ -119,7 +124,7 @@ export default function CreatePostModal({ onClose }) {
               }}
             >
               <PhotoLibraryOutlined className="createPostDropIcon" />
-              <p>Drag photos, videos or songs here</p>
+              <p>Drag photos, GIFs, videos or audio here</p>
               <button type="button" className="igButton" onClick={() => inputRef.current?.click()}>
                 Select from computer
               </button>
@@ -166,18 +171,25 @@ export default function CreatePostModal({ onClose }) {
                   <strong>{user.name}</strong>
                 </div>
                 <textarea
+                  ref={captionRef}
                   autoFocus
                   value={caption}
                   onChange={(e) => setCaption(e.target.value.slice(0, maxCaptionLength))}
                   placeholder={previewUrl ? "Write a caption…" : "What's on your mind?"}
                   aria-label="Caption"
+                  maxLength={maxCaptionLength}
+                  onKeyDown={(event) => {
+                    if (isSubmitKey(event)) { event.preventDefault(); share(close); }
+                  }}
                 />
+                <EmojiPicker value={caption} onChange={setCaption} inputRef={captionRef} maxLength={maxCaptionLength} />
                 <span className="createPostCount">{caption.length.toLocaleString()}/{maxCaptionLength.toLocaleString()}</span>
+                {file?.type.startsWith("image/") && <label className="privacyFormLabel">Image description (alt text)<input value={altText} maxLength={500} onChange={(e) => setAltText(e.target.value)} placeholder="Describe what is in the image for people using screen readers" /></label>}
                 {isSong ? (
                   <div className="createPostSongFields">
-                    <input value={songInfo.title} maxLength={120} placeholder="Song title"
+                    <input aria-label="Song title" value={songInfo.title} maxLength={120} placeholder="Song title"
                       onChange={(e) => setSongInfo((prev) => ({ ...prev, title: e.target.value }))} />
-                    <input value={songInfo.artist} maxLength={120} placeholder="Artist (optional)"
+                    <input aria-label="Artist (optional)" value={songInfo.artist} maxLength={120} placeholder="Artist (optional)"
                       onChange={(e) => setSongInfo((prev) => ({ ...prev, artist: e.target.value }))} />
                   </div>
                 ) : file ? (

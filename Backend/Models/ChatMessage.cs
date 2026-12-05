@@ -6,6 +6,8 @@ namespace SocialMediaWeb.Models
     public class ChatMessage
     {
         public int Id { get; set; }
+        public Guid? AttachmentId { get; set; }
+        public MediaAttachment? Attachment { get; set; }
 
         /// <summary>
         /// Stable id supplied to the queue consumer. It makes processing safe when

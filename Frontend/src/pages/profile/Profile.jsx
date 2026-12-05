@@ -1,6 +1,6 @@
 import "./profile.css";
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import {
   CameraAltOutlined,
@@ -10,6 +10,8 @@ import {
   GridOnRounded,
   MusicNoteRounded,
   LinkRounded,
+  LockOutlined,
+  MoreHorizRounded,
   PeopleAltOutlined,
   PersonAddAltRounded,
   PlayArrowRounded,
@@ -22,6 +24,8 @@ import FollowButton from "../../components/follow/FollowButton";
 import FollowListModal from "../../components/follow/FollowListModal";
 import StoryViewer from "../../components/stories/StoryViewer";
 import { showToast } from "../../components/toast/Toaster";
+import { BlockDialog, ReportDialog } from "../../components/safety/SafetyDialogs";
+import "../../components/safety/safety.css";
 import { getApiUrl } from "../../utils/api";
 import { getCurrentUser } from "../../utils/session";
 import { getMediaType } from "../../utils/media";
@@ -97,6 +101,8 @@ export default function Profile() {
   const [followList, setFollowList] = useState(null);
   const [storyGroups, setStoryGroups] = useState(null);
   const [isWorking, setIsWorking] = useState(false);
+  const [safety, setSafety] = useState(null); // "menu" | "report" | "block"
+  const navigate = useNavigate();
 
   const load = useCallback(async () => {
     if (!profileId) return;
@@ -215,6 +221,7 @@ export default function Profile() {
                   <>
                     <div className="profileTitleRow igFadeIn">
                       <h1>{profile.username || profile.name}</h1>
+                      {profile.isPrivate && <span className="privateBadge" title="Private account"><LockOutlined sx={{ fontSize: 14 }} /> Private</span>}
                       {isOwn ? (
                         <>
                           <Link to="/settings" className="igButton secondary">Edit profile</Link>
@@ -253,6 +260,9 @@ export default function Profile() {
                               {profile.friendshipStatus === "RequestReceived" ? "Confirm" : ""}
                             </button>
                           )}
+                          <button type="button" className="igIconButton" onClick={() => setSafety("menu")} aria-label={`More options for ${profile.name}`}>
+                            <MoreHorizRounded />
+                          </button>
                         </>
                       )}
                     </div>
@@ -260,13 +270,13 @@ export default function Profile() {
                     <ul className="profileStats igFadeIn">
                       <li><strong>{formatCount(profile.postsCount)}</strong> {profile.postsCount === 1 ? "post" : "posts"}</li>
                       <li>
-                        <button type="button" onClick={() => setFollowList("followers")}>
+                        <button type="button" onClick={() => setFollowList("followers")} disabled={!profile.canViewContent}>
                           <strong key={profile.followersCount} className="countBump">{formatCount(profile.followersCount)}</strong>{" "}
                           {profile.followersCount === 1 ? "follower" : "followers"}
                         </button>
                       </li>
                       <li>
-                        <button type="button" onClick={() => setFollowList("following")}>
+                        <button type="button" onClick={() => setFollowList("following")} disabled={!profile.canViewContent}>
                           <strong key={profile.followingCount} className="countBump">{formatCount(profile.followingCount)}</strong> following
                         </button>
                       </li>
@@ -275,7 +285,7 @@ export default function Profile() {
                     <div className="profileBioBlock igFadeIn">
                       <strong>{profile.name}</strong>
                       {profile.information && <p className="profileBio">{profile.information}</p>}
-                      <button type="button" className="profileFriendsLink" onClick={() => setShowFriends(true)}>
+                      <button type="button" className="profileFriendsLink" onClick={() => setShowFriends(true)} disabled={!profile.canViewContent}>
                         <PeopleAltOutlined fontSize="small" /> {formatCount(profile.friendsCount)} {profile.friendsCount === 1 ? "friend" : "friends"}
                       </button>
                       {!isOwn && profile.followsYou && <span className="profileFollowsYou">Follows you</span>}
@@ -295,7 +305,17 @@ export default function Profile() {
               <span className="profileTab isActive"><GridOnRounded fontSize="small" /> Posts</span>
             </div>
 
-            {posts === null ? (
+            {profile && !profile.canViewContent ? (
+              <div className="privateNotice igFadeUp">
+                <span className="privateNoticeIcon"><LockOutlined /></span>
+                <h2>This account is private</h2>
+                <p>
+                  {profile.friendshipStatus === "RequestSent"
+                    ? "Your friend request is pending. You'll see their posts and stories once they accept."
+                    : "Become friends to see their posts, stories and connections."}
+                </p>
+              </div>
+            ) : posts === null ? (
               <div className="profileGrid">
                 {Array.from({ length: 6 }, (_, i) => <div key={i} className="profileTile skeleton" />)}
               </div>
@@ -316,11 +336,12 @@ export default function Profile() {
                       key={post.id}
                       type="button"
                       className="profileTile igFadeUp"
+                      aria-label={`Open post: ${post.altText || post.description || "Shared media"}`}
                       style={{ animationDelay: `${Math.min(i, 12) * 45}ms` }}
                       onClick={() => setActivePostId(post.id)}
                     >
                       {mediaType === "image" ? (
-                        <img src={getPublicImageUrl(post.imagePath, "")} alt="" loading="lazy" />
+                        <img src={getPublicImageUrl(post.imagePath, "")} alt={post.altText || post.description || "Post photo; description unavailable"} loading="lazy" />
                       ) : mediaType === "video" ? (
                         <>
                           <video src={getPublicImageUrl(post.imagePath, "")} muted preload="metadata" />
@@ -351,6 +372,24 @@ export default function Profile() {
 
       {activePost && (
         <PostModal post={activePost} onUpdate={updatePost} onDelete={removePost} onClose={() => setActivePostId(null)} />
+      )}
+      {safety === "menu" && profile && (
+        <AnimatedModal onClose={() => setSafety(null)} showClose={false} className="postOptions" label={`Options for ${profile.name}`}>
+          {(close) => (
+            <>
+              <button type="button" className="postOption danger" onClick={() => setSafety("report")}>Report account</button>
+              <button type="button" className="postOption danger" onClick={() => setSafety("block")}>Block {profile.name}</button>
+              <button type="button" className="postOption" onClick={() => { close(); copyProfileLink(); }}>Copy profile link</button>
+              <button type="button" className="postOption" onClick={close}>Cancel</button>
+            </>
+          )}
+        </AnimatedModal>
+      )}
+      {safety === "report" && profile && (
+        <ReportDialog targetType="User" targetId={profile.id} subject={profile.name} onClose={() => setSafety(null)} onBlock={() => setSafety("block")} />
+      )}
+      {safety === "block" && profile && (
+        <BlockDialog user={profile} onClose={() => setSafety(null)} onBlocked={() => navigate("/", { replace: true })} />
       )}
       {showFriends && <FriendsModal userId={profileId} onClose={() => setShowFriends(false)} />}
       {followList && profile && (

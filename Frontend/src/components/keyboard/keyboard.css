@@ -1,0 +1,8 @@
+.keyboardHelpButton { position: fixed; right: 16px; bottom: 20px; z-index: 100; width: 32px; height: 32px; border: 1px solid var(--sb-border); border-radius: 50%; background: var(--sb-surface); color: var(--sb-text); cursor: pointer; }
+.keyboardHelp { width: 480px; padding: 24px; overflow-y: auto; color: var(--sb-text); }
+.keyboardHelp h2 { font-size: 20px; margin: 0 0 12px; }
+.keyboardHelp p { color: var(--sb-muted); font-size: 13px; }
+.keyboardHelp dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--sb-border); font-size: 13px; }
+.keyboardHelp dd { margin: 0; text-align: right; }
+.keyboardHelp kbd { color: inherit; background: var(--sb-surface-hover); padding: 2px 5px; border-radius: 4px; }
+@media (max-width: 767px) { .keyboardHelpButton { bottom: 76px; } }

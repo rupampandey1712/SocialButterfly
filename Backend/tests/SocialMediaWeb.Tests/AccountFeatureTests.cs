@@ -58,25 +58,117 @@ public class IdentityRulesTests
 public class AccountFeatureTests
 {
     [Fact]
-    public async Task Register_WithPhoneOnly_GeneratesUsername_AndLoginWorksWithPhoneAndUsername()
+    public async Task PhoneOnlyRegistration_IsRejected()
+    {
+        await using var context = TestDbContextFactory.Create();
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateUserService(context).RegisterWithResultAsync(new UserRegistrationDto { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1),  PhoneNumber = "+14155550100", Password = "Password123" }));
+        Assert.Empty(context.Users);
+    }
+
+    [Fact]
+    public async Task NewAccount_PhoneCodesCannotBypassEmail_AndEmailLoginCodeUnlocksIt()
+    {
+        await using var context = TestDbContextFactory.Create();
+        var users = CreateUserService(context);
+        await users.RegisterWithResultAsync(new UserRegistrationDto { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1),  Email = "new@test.com", PhoneNumber = "+14155550100", Password = "Password123" });
+        var bus = new RecordingServiceBus();
+        var service = CreateVerificationService(context, users, bus);
+        foreach (var purpose in new[] { VerificationPurposes.Login, VerificationPurposes.Reset })
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.SendCodeAsync(new SendCodeRequestDto { Target = "+14155550100", Purpose = purpose }));
+        Assert.Empty(bus.Messages);
+        var response = await service.SendCodeAsync(new SendCodeRequestDto { Target = "new@test.com", Purpose = VerificationPurposes.Login });
+        Assert.Null(response.DevCode);
+        var message = Assert.IsType<VerificationCodeMessage>(bus.Messages.Single().Message);
+        var session = await service.ConfirmCodeAsync(new ConfirmCodeRequestDto { Target = message.Target, Purpose = message.Purpose, Code = message.Code });
+        Assert.NotNull(session?.Token);
+        Assert.True(context.Users.Single().EmailConfirmed);
+    }
+
+    [Fact]
+    public async Task Verification_Expires_LocksAfterFiveWrongCodes_AndNeverConfirmsChangedEmail()
+    {
+        foreach (var scenario in new[] { "expired", "attempts", "changed" })
+        {
+            await using var context = TestDbContextFactory.Create();
+            var users = CreateUserService(context);
+            await users.RegisterWithResultAsync(new UserRegistrationDto { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1),  Email = "new@test.com", Password = "Password123" });
+            var bus = new RecordingServiceBus();
+            var service = CreateVerificationService(context, users, bus);
+            await service.SendCodeAsync(new SendCodeRequestDto { Target = "new@test.com", Purpose = VerificationPurposes.Verify });
+            var message = Assert.IsType<VerificationCodeMessage>(bus.Messages.Single().Message);
+            if (scenario == "expired") context.VerificationCodes.Single().ExpiresAt = DateTime.UtcNow.AddMinutes(-1);
+            if (scenario == "changed") context.Users.Single().Email = "different@test.com";
+            await context.SaveChangesAsync();
+            if (scenario == "attempts")
+                for (var attempt = 0; attempt < 5; attempt++)
+                    await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.ConfirmCodeAsync(new ConfirmCodeRequestDto { Target = message.Target, Purpose = message.Purpose, Code = message.Code == "000000" ? "111111" : "000000" }));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.ConfirmCodeAsync(new ConfirmCodeRequestDto { Target = message.Target, Purpose = message.Purpose, Code = message.Code }));
+            Assert.False(context.Users.Single().EmailConfirmed);
+        }
+    }
+
+    [Fact]
+    public async Task QueueOutage_FallsBackToEmail_AndFailedDeliveryCanBeRetried()
+    {
+        await using var context = TestDbContextFactory.Create();
+        var users = CreateUserService(context);
+        await users.RegisterWithResultAsync(new UserRegistrationDto { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1),  Email = "new@test.com", Password = "Password123" });
+        var sender = new RecordingSender { Fail = true };
+        var service = new VerificationService(context, new OfflineBus(), users, new DevelopmentEnvironment(), new ConfigurationBuilder().Build(), sender: sender);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.SendCodeAsync(new SendCodeRequestDto { Target = "new@test.com" }));
+        Assert.Empty(context.VerificationCodes);
+        sender.Fail = false;
+        var response = await service.SendCodeAsync(new SendCodeRequestDto { Target = "new@test.com" });
+        Assert.Null(response.DevCode);
+        Assert.Single(sender.Messages);
+        var message = sender.Messages.Single();
+        await service.ConfirmCodeAsync(new ConfirmCodeRequestDto { Target = message.Target, Code = message.Code });
+        Assert.True(context.Users.Single().EmailConfirmed);
+    }
+
+    private sealed class OfflineBus : IServiceBusService
+    {
+        public Task SendMessageAsync<T>(string queueName, T message, string? messageId = null) => throw new IOException("offline");
+        public Task<T?> ReceiveMessageAsync<T>(string queueName, TimeSpan? maxWaitTime = null) => Task.FromResult(default(T));
+    }
+    private sealed class RecordingSender : IVerificationSender
+    {
+        public bool Fail { get; set; }
+        public List<VerificationCodeMessage> Messages { get; } = new();
+        public Task SendAsync(VerificationCodeMessage message, CancellationToken cancellationToken = default)
+        {
+            if (Fail) throw new IOException("SMTP offline");
+            Messages.Add(message);
+            return Task.CompletedTask;
+        }
+    }
+    [Fact]
+    public async Task Register_RequiresEmailConfirmation_BeforePasswordSignIn()
     {
         await using var context = TestDbContextFactory.Create();
         var users = CreateUserService(context);
 
         var result = await users.RegisterWithResultAsync(new UserRegistrationDto
-        {
+        { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1), 
             Name = "Ava Martin",
+            Email = "ava@test.com",
             PhoneNumber = "+91 98765 43210",
             Password = "Password123"
         });
 
         Assert.Equal("ava.martin", result.Username);
-        Assert.Equal("+919876543210", result.VerificationTarget);
+        Assert.Equal("ava@test.com", result.VerificationTarget);
+        Assert.True(Assert.Single(context.Users).EmailConfirmationRequired);
+        await Assert.ThrowsAsync<SocialMediaWeb.Security.EmailConfirmationRequiredException>(() => users.LoginAsync(new UserLoginDto { Identifier = "+919876543210", Password = "Password123" }));
+        await Assert.ThrowsAsync<SocialMediaWeb.Security.EmailConfirmationRequiredException>(() => users.LoginAsync(new UserLoginDto { Identifier = "ava.martin", Password = "Password123" }));
+        context.Users.Single().EmailConfirmed = true;
+        await context.SaveChangesAsync();
 
         var byPhone = await users.LoginAsync(new UserLoginDto { Identifier = "+919876543210", Password = "Password123" });
         var byUsername = await users.LoginAsync(new UserLoginDto { Identifier = "@Ava.Martin", Password = "Password123" });
         Assert.Equal(result.Id, byPhone.Id);
         Assert.Equal(result.Id, byUsername.Id);
+        await Assert.ThrowsAsync<ArgumentException>(() => users.UpdateSettingsAsync(result.Id, new UpdateSettingsDto { Email = "" }));
     }
 
     [Fact]
@@ -88,7 +180,7 @@ public class AccountFeatureTests
         var users = CreateUserService(context);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => users.RegisterWithResultAsync(new UserRegistrationDto
-        {
+        { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1), 
             Username = "Taken",
             Email = "b@test.com",
             Password = "Password123"
@@ -128,11 +220,11 @@ public class AccountFeatureTests
         };
 
         await Assert.ThrowsAsync<ArgumentException>(() => users.RegisterWithResultAsync(new UserRegistrationDto
-        {
+        { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1), 
             Email = "pic@test.com", Password = "Password123", ImageFile = file
         }));
 
-        var created = await users.RegisterWithResultAsync(new UserRegistrationDto { Email = "pic@test.com", Password = "Password123" });
+        var created = await users.RegisterWithResultAsync(new UserRegistrationDto { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1),  Email = "pic@test.com", Password = "Password123" });
         await Assert.ThrowsAsync<ArgumentException>(() => users.UpdateSettingsAsync(created.Id, new UpdateSettingsDto { ImageFile = file }));
         await Assert.ThrowsAsync<ArgumentException>(() => users.UpdateUserAsync(new UserUpdateDto { Id = created.Id, ImageFile = file }));
     }
@@ -144,7 +236,7 @@ public class AccountFeatureTests
         var users = CreateUserService(context);
 
         await Assert.ThrowsAsync<ArgumentException>(() => users.RegisterWithResultAsync(new UserRegistrationDto
-        {
+        { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1), 
             Email = "b@test.com",
             Password = "short"
         }));
@@ -155,23 +247,24 @@ public class AccountFeatureTests
     {
         await using var context = TestDbContextFactory.Create();
         var users = CreateUserService(context);
-        await users.RegisterWithResultAsync(new UserRegistrationDto { Email = "ava@test.com", Password = "Password123" });
+        await users.RegisterWithResultAsync(new UserRegistrationDto { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1),  Email = "ava@test.com", Password = "Password123" });
         var bus = new RecordingServiceBus();
         var verification = CreateVerificationService(context, users, bus);
 
         var sent = await verification.SendCodeAsync(new SendCodeRequestDto { Target = "AVA@test.com", Purpose = VerificationPurposes.Verify });
 
         Assert.Equal(VerificationChannels.Email, sent.Channel);
-        Assert.NotNull(sent.DevCode);
+        Assert.Null(sent.DevCode);
         var queued = Assert.Single(bus.Messages);
+        var deliveredCode = Assert.IsType<VerificationCodeMessage>(queued.Message).Code;
         Assert.Equal(VerificationService.QueueName, queued.Queue);
 
-        var wrong = sent.DevCode == "000000" ? "111111" : "000000";
+        var wrong = deliveredCode == "000000" ? "111111" : "000000";
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => verification.ConfirmCodeAsync(
             new ConfirmCodeRequestDto { Target = "ava@test.com", Purpose = VerificationPurposes.Verify, Code = wrong }));
 
         var session = await verification.ConfirmCodeAsync(
-            new ConfirmCodeRequestDto { Target = "ava@test.com", Purpose = VerificationPurposes.Verify, Code = sent.DevCode });
+            new ConfirmCodeRequestDto { Target = "ava@test.com", Purpose = VerificationPurposes.Verify, Code = deliveredCode });
 
         Assert.Null(session);
         Assert.True(Assert.Single(context.Users).EmailConfirmed);
@@ -182,11 +275,14 @@ public class AccountFeatureTests
     {
         await using var context = TestDbContextFactory.Create();
         var users = CreateUserService(context);
-        await users.RegisterWithResultAsync(new UserRegistrationDto { PhoneNumber = "+14155550100", Password = "Password123" });
-        var verification = CreateVerificationService(context, users, new RecordingServiceBus());
+        await users.RegisterWithResultAsync(new UserRegistrationDto { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1),  Email = "ava@test.com", PhoneNumber = "+14155550100", Password = "Password123" });
+        context.Users.Single().EmailConfirmed = true;
+        await context.SaveChangesAsync();
+        var bus = new RecordingServiceBus();
+        var verification = CreateVerificationService(context, users, bus);
 
         var sent = await verification.SendCodeAsync(new SendCodeRequestDto { Target = "+1 415 555 0100", Purpose = VerificationPurposes.Login });
-        var request = new ConfirmCodeRequestDto { Target = "+14155550100", Purpose = VerificationPurposes.Login, Code = sent.DevCode };
+        var request = new ConfirmCodeRequestDto { Target = "+14155550100", Purpose = VerificationPurposes.Login, Code = Assert.IsType<VerificationCodeMessage>(bus.Messages.Single().Message).Code };
 
         var session = await verification.ConfirmCodeAsync(request);
 
@@ -200,7 +296,7 @@ public class AccountFeatureTests
     {
         await using var context = TestDbContextFactory.Create();
         var users = CreateUserService(context);
-        await users.RegisterWithResultAsync(new UserRegistrationDto { Email = "ava@test.com", Password = "Password123" });
+        await users.RegisterWithResultAsync(new UserRegistrationDto { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1),  Email = "ava@test.com", Password = "Password123" });
         var verification = CreateVerificationService(context, users, new RecordingServiceBus());
 
         await verification.SendCodeAsync(new SendCodeRequestDto { Target = "ava@test.com", Purpose = VerificationPurposes.Reset });
@@ -214,15 +310,16 @@ public class AccountFeatureTests
     {
         await using var context = TestDbContextFactory.Create();
         var users = CreateUserService(context);
-        await users.RegisterWithResultAsync(new UserRegistrationDto { Email = "ava@test.com", Password = "Password123" });
-        var verification = CreateVerificationService(context, users, new RecordingServiceBus());
+        await users.RegisterWithResultAsync(new UserRegistrationDto { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1),  Email = "ava@test.com", Password = "Password123" });
+        var bus = new RecordingServiceBus();
+        var verification = CreateVerificationService(context, users, bus);
         var sent = await verification.SendCodeAsync(new SendCodeRequestDto { Target = "ava@test.com", Purpose = VerificationPurposes.Reset });
 
         await verification.ConfirmCodeAsync(new ConfirmCodeRequestDto
         {
             Target = "ava@test.com",
             Purpose = VerificationPurposes.Reset,
-            Code = sent.DevCode,
+            Code = Assert.IsType<VerificationCodeMessage>(bus.Messages.Single().Message).Code,
             NewPassword = "NewPassword456"
         });
 
@@ -343,7 +440,7 @@ public class AccountFeatureTests
 
     private static VerificationService CreateVerificationService(ApplicationDbContext context, IUserService users, IServiceBusService bus)
     {
-        return new VerificationService(context, bus, users, new DevelopmentEnvironment(), new ConfigurationBuilder().Build());
+        return new VerificationService(context, bus, users, new DevelopmentEnvironment(), new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Verification:ExposeDevCodes"] = "true" }).Build());
     }
 
     private sealed class RecordingServiceBus : IServiceBusService

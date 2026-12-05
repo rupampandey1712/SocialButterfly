@@ -9,7 +9,9 @@ import {
   NotificationsNoneOutlined,
   PaletteOutlined,
   PersonOutlineRounded,
+  PhonelinkLockOutlined,
   SettingsBrightnessOutlined,
+  ShieldOutlined,
 } from "@mui/icons-material";
 import Topbar from "../../components/topbar/Topbar";
 import AnimatedModal from "../../components/modal/AnimatedModal";
@@ -32,12 +34,18 @@ import { applyTheme } from "../../utils/theme";
 import { DEFAULT_AVATAR, getPublicImageUrl } from "../../utils/image";
 import "../auth/auth.css";
 import "./settings.css";
+import PrivacySection from "./PrivacySection";
+import AudienceSection from "./AudienceSection";
+import SignInSection from "./SignInSection";
 
 const sections = [
   { key: "profile", label: "Edit profile", icon: <PersonOutlineRounded /> },
   { key: "account", label: "Account & security", icon: <LockOutlined /> },
+  { key: "signin", label: "Sign-in & 2FA", icon: <PhonelinkLockOutlined /> },
+  { key: "audience", label: "Account privacy", icon: <ShieldOutlined /> },
   { key: "notifications", label: "Notifications", icon: <NotificationsNoneOutlined /> },
   { key: "appearance", label: "Appearance", icon: <PaletteOutlined /> },
+  { key: "privacy", label: "Privacy & data", icon: <LockOutlined /> },
 ];
 
 export default function Settings() {
@@ -81,10 +89,16 @@ export default function Settings() {
         <main key={active} className="settingsContent">
           {!settings ? (
             <div className="igSpinner" />
+          ) : active === "privacy" ? (
+            <PrivacySection />
           ) : active === "profile" ? (
             <ProfileSection settings={settings} onSave={save} />
           ) : active === "account" ? (
             <AccountSection settings={settings} onSave={save} onSettings={setSettings} userId={user.id} />
+          ) : active === "signin" ? (
+            <SignInSection />
+          ) : active === "audience" ? (
+            <AudienceSection settings={settings} onSave={save} Toggle={Toggle} />
           ) : active === "notifications" ? (
             <NotificationsSection settings={settings} onSave={save} />
           ) : (

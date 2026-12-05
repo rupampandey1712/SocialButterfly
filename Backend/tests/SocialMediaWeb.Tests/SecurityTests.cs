@@ -46,7 +46,21 @@ public class SecurityTests
             "AccountController.Logout",
             "AccountController.Register",
             "AccountController.SendCode",
-            "AccountController.Session"
+            "AccountController.Session",
+            // Social sign-in: list buttons, start, provider callback, finish sign-up.
+            "ExternalAuthController.Complete",
+            "ExternalAuthController.Pending",
+            "ExternalAuthController.Providers",
+            "ExternalAuthController.Register",
+            "ExternalAuthController.Start",
+            // The second sign-in step (authorised by the short-lived MFA challenge cookie instead).
+            "MfaController.Verify",
+            "PrivacyController.Configuration",
+            "PrivacyController.GiveConsent",
+            "PrivacyController.GuardianStatus",
+            "PrivacyController.RequestGuardian",
+            "PrivacyController.Revoke",
+            "PrivacyController.VerifyGuardian"
         }, anonymous);
     }
 
@@ -80,7 +94,7 @@ public class SecurityTests
         var users = new UserService(context, JwtConfig(), new NullBlobStorage(), new HttpContextAccessor());
 
         await users.RegisterWithResultAsync(new UserRegistrationDto
-        {
+        { AcceptTerms = true, AcknowledgePrivacy = true, PolicyVersion = SocialMediaWeb.Security.PrivacyRules.PolicyVersion, Dob = new DateTime(2000, 1, 1), 
             Email = "sneaky@test.com",
             Password = "Password123",
             Role = "Admin"

@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import { createGiphyClient } from "../src/utils/giphy.mjs";
+const client = createGiphyClient("simulation-only", { baseUrl: process.env.GIPHY_SIM_URL || "http://127.0.0.1:4510/giphy/v1/gifs/" });
+const trending = await client.trending(0);
+assert.equal(trending.gifs.length, 2);
+assert.equal(trending.nextOffset, 2);
+const first = await client.search("cats & dogs", 0);
+assert.equal(first.gifs[0].title, "cats & dogs");
+assert.equal(first.gifs[0].previewUrl, "https://media.giphy.com/media/testgif1/200w.gif?cid=keep-this-query");
+const second = await client.search("cats & dogs", first.nextOffset);
+assert.equal(second.gifs.length, 1);
+assert.equal(second.nextOffset, null);
+assert.equal((await client.search("simulate-empty", 0)).gifs.length, 0);
+await assert.rejects(client.search("simulate-rate-limit", 0), /busy/);
+await assert.rejects(client.search("simulate-error", 0), /unavailable/);
+await assert.rejects(client.search("simulate-malformed", 0));
+console.log("GIPHY HTTP simulation passed: trending, encoded search, pagination, unchanged media URLs, empty results, 429, 503, malformed JSON.");

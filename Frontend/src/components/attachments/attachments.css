@@ -1,0 +1,31 @@
+.attachmentPicker { display: contents; }
+.attachmentControls { display: flex; align-items: center; flex-shrink: 0; gap: 0; }
+.attachmentControls .igIconButton { padding: 6px; width: 32px; height: 32px; }
+.attachmentGifButton { font-size: 10px; font-weight: 800; letter-spacing: -.4px; }
+.attachmentPreview { position: relative; order: -1; flex: 0 0 100%; min-width: 0; padding: 12px 36px 12px 12px; border: 1px solid var(--sb-border); border-radius: 12px; background: var(--sb-input-bg); }
+.attachmentPreview > small { display: block; margin-top: 8px; font-size: 11px; color: var(--sb-muted); overflow-wrap: anywhere; }
+.attachmentRemove { position: absolute; top: 4px; right: 4px; }
+.attachmentMedia { position: relative; max-width: 100%; min-width: 0; margin: 6px 0; overflow: hidden; border-radius: 10px; }
+.attachmentMedia img, .attachmentMedia video { display: block; width: auto; max-width: 100%; max-height: 350px; border-radius: 10px; object-fit: contain; }
+.attachmentMedia audio { display: block; width: 280px; max-width: 100%; margin-top: 6px; }
+.attachmentName { display: block; overflow-wrap: anywhere; font-size: 12px; }
+.attachmentPreview .attachmentMedia img, .attachmentPreview .attachmentMedia video { max-height: 130px; max-width: 220px; }
+.attachmentGifBadge { position: absolute; bottom: 6px; left: 6px; border-radius: 4px; padding: 1px 5px; background: #0009; color: #fff; font-size: 10px; font-weight: 700; }
+.attachmentUploadProgress { margin-top: 5px; color: var(--sb-blue); font-size: 11px; }
+.postAddComment { flex-wrap: wrap; }
+.postAddComment > input { flex-basis: 100px; }
+.chatBubble .attachmentName { opacity: 1; text-align: left; font-size: 11px; }
+.chatBubble .attachmentGifBadge { opacity: 1; text-align: center; }
+.chatBubble .attachmentMedia { min-width: 160px; }
+.commentBody .attachmentMedia { max-width: 260px; }
+.commentBody .attachmentMedia img, .commentBody .attachmentMedia video { max-height: 220px; }
+.shareAttachments { display: flex; flex-wrap: wrap; margin-top: 8px; gap: 8px; }
+.storyReply { flex-wrap: wrap; }
+.storyReply .attachmentControls .igIconButton { color: #fff; }
+.storyReply .attachmentPreview { background: #262626; border-color: #555; color: #fff; }
+.storyReply .attachmentPreview small { color: #ddd; }
+.storyReply .attachmentRemove { color: #fff; }
+.storyAudio { width: 100%; min-height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 32px; padding: 40px 24px; background: var(--sb-gradient); }
+.storyAudio > svg { font-size: 110px; color: white; }
+.storyAudio audio { max-width: 100%; width: 320px; }
+@media (max-width: 767px) { .chatBubble .attachmentMedia { min-width: 120px; } }

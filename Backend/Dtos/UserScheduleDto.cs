@@ -8,5 +8,6 @@
         public string? Role { get; set; }
         public string? Imagepath { get; set; }
         public bool IsDeleted { get; set; }
+        public bool IsSuspended { get; set; }
     }
 }

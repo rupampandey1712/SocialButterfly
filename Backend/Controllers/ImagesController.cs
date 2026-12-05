@@ -7,7 +7,7 @@ using SocialMediaWeb.Services.Interfaces;
 namespace SocialMediaWeb.Controllers
 {
     /// <summary>
-    /// AI image studio backed by ComfyUI. Generation is asynchronous: POST returns a queued
+    /// AI image studio backed by ComfyUI or NVIDIA's hosted image API (ImageGeneration:Provider). Generation is asynchronous: POST returns a queued
     /// job, the client polls GET /api/Images/{id} until it succeeds or fails.
     /// </summary>
     [Route("api/[controller]")]
@@ -15,12 +15,12 @@ namespace SocialMediaWeb.Controllers
     public class ImagesController : ControllerBase
     {
         private readonly IImageGenerationService _images;
-        private readonly ComfyUiClient _comfy;
+        private readonly IImageGenerator _generator;
 
-        public ImagesController(IImageGenerationService images, ComfyUiClient comfy)
+        public ImagesController(IImageGenerationService images, IImageGenerator generator)
         {
             _images = images;
-            _comfy = comfy;
+            _generator = generator;
         }
 
         [HttpGet("status")]
@@ -29,7 +29,8 @@ namespace SocialMediaWeb.Controllers
             var userId = User.RequireUserId();
             return Ok(new ImageStudioStatusDto
             {
-                Online = await _comfy.IsOnlineAsync(cancellationToken),
+                Online = await _generator.IsOnlineAsync(cancellationToken),
+                Provider = _generator.Provider,
                 ActiveJobs = await _images.CountActiveAsync(userId),
                 RemainingToday = Math.Max(ImageGenerationService.MaxJobsPerDay - await _images.UsedTodayAsync(userId), 0),
                 Styles = ImageGenerationService.Styles.Keys.ToArray()

@@ -18,6 +18,7 @@ public sealed class NotificationStore : INotificationStore
 
     public async Task ProcessAsync(NotificationEvent notification, CancellationToken cancellationToken = default)
     {
+        if (await _context.Users.AnyAsync(u => u.Id == notification.ActorId && u.IsDeleted, cancellationToken)) return;
         if (notification.EventId == Guid.Empty || notification.ActorId <= 0)
         {
             throw new ArgumentException("The queued notification is invalid.", nameof(notification));
@@ -32,6 +33,7 @@ public sealed class NotificationStore : INotificationStore
 
         var recipients = await ResolveRecipientsAsync(notification, cancellationToken);
         recipients.Remove(notification.ActorId);
+        await RemoveBlockedRecipientsAsync(recipients, notification.ActorId, cancellationToken);
         await RemoveMutedRecipientsAsync(recipients, notification.Type, cancellationToken);
         if (recipients.Count == 0)
         {
@@ -91,7 +93,9 @@ public sealed class NotificationStore : INotificationStore
     {
         var notifications = await _context.Notifications
             .AsNoTracking()
-            .Where(n => n.RecipientId == userId && n.Actor != null && !n.Actor.IsDeleted)
+            .Where(n => n.RecipientId == userId && n.Actor != null && !n.Actor.IsDeleted && n.Actor.SuspendedAt == null &&
+                        !_context.Blocks.Any(b => (b.BlockerId == userId && b.BlockedId == n.ActorId) || (b.BlockerId == n.ActorId && b.BlockedId == userId)) &&
+                        (n.Post == null || n.Post.HiddenAt == null))
             .OrderByDescending(n => n.CreatedAt)
             .ThenByDescending(n => n.Id)
             .Take(Math.Clamp(take, 1, 100))
@@ -161,16 +165,17 @@ public sealed class NotificationStore : INotificationStore
 
             case NotificationTypes.PostCreated:
             {
-                // Friends and followers hear about new posts.
+                // Friends and followers hear about new posts; a private account's posts reach friends only.
                 var actorId = notification.ActorId;
                 var audience = await _context.Friends
                     .Where(f => f.IsAccepted && (f.SenderId == actorId || f.ReceiverId == actorId))
                     .Select(f => f.SenderId == actorId ? f.ReceiverId : f.SenderId)
                     .ToListAsync(cancellationToken);
-                audience.AddRange(await _context.Follows
-                    .Where(f => f.FollowingId == actorId)
-                    .Select(f => (int?)f.FollowerId)
-                    .ToListAsync(cancellationToken));
+                if (!await _context.Users.AnyAsync(u => u.Id == actorId && u.IsPrivate, cancellationToken))
+                    audience.AddRange(await _context.Follows
+                        .Where(f => f.FollowingId == actorId)
+                        .Select(f => (int?)f.FollowerId)
+                        .ToListAsync(cancellationToken));
                 return await ActiveUsersAsync(audience, cancellationToken);
             }
 
@@ -182,6 +187,21 @@ public sealed class NotificationStore : INotificationStore
             default:
                 throw new ArgumentException($"Unknown notification type '{notification.Type}'.", nameof(notification));
         }
+    }
+
+    /// <summary>Nobody hears from a member they blocked or who blocked them, or from a suspended account.</summary>
+    private async Task RemoveBlockedRecipientsAsync(HashSet<int> recipients, int actorId, CancellationToken cancellationToken)
+    {
+        if (recipients.Count == 0) return;
+        if (await _context.Users.AnyAsync(u => u.Id == actorId && u.SuspendedAt != null, cancellationToken))
+        {
+            recipients.Clear();
+            return;
+        }
+        recipients.ExceptWith(await _context.Blocks
+            .Where(b => b.BlockerId == actorId || b.BlockedId == actorId)
+            .Select(b => b.BlockerId == actorId ? b.BlockedId : b.BlockerId)
+            .ToListAsync(cancellationToken));
     }
 
     /// <summary>Drops recipients who turned this kind of notification off in Settings.</summary>

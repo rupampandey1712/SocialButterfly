@@ -31,7 +31,7 @@ namespace SocialMediaWeb.Services.Classes
                 await _serviceBus.SendMessageAsync(
                     NotificationQueues.For(type),
                     notification,
-                    notification.EventId.ToString("N"));
+                    notification.EventId.ToString("N")).WaitAsync(TimeSpan.FromSeconds(2));
             }
             catch (Exception ex)
             {

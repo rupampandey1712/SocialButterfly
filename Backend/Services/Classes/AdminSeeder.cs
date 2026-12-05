@@ -36,7 +36,7 @@ namespace SocialMediaWeb.Services.Classes
                     Email = email,
                     EmailConfirmed = true,
                     Role = "Admin",
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(password, BCrypt.Net.BCrypt.GenerateSalt())
+                    PasswordHash = Security.PasswordSecurity.Hash(password)
                 });
                 logger.LogInformation("Created admin account {Email}", IdentityRules.Mask(email));
             }

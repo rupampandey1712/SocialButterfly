@@ -58,6 +58,8 @@ namespace SocialMediaWeb.Dtos
 
     public class RegisterResponseDto
     {
+        public SendCodeResponseDto? Verification { get; set; }
+        public string? VerificationError { get; set; }
         public int Id { get; set; }
         public string? Username { get; set; }
 
@@ -90,6 +92,7 @@ namespace SocialMediaWeb.Dtos
         public bool NotifyComments { get; set; } = true;
         public bool NotifyFollows { get; set; } = true;
         public bool NotifyNewPosts { get; set; } = true;
+        public bool IsPrivate { get; set; }
     }
 
     public class UpdateSettingsDto
@@ -105,6 +108,7 @@ namespace SocialMediaWeb.Dtos
         public bool? NotifyComments { get; set; }
         public bool? NotifyFollows { get; set; }
         public bool? NotifyNewPosts { get; set; }
+        public bool? IsPrivate { get; set; }
     }
 
     public class ChangePasswordDto
@@ -116,6 +120,8 @@ namespace SocialMediaWeb.Dtos
     /// <summary>A row in followers / following / people lists.</summary>
     public class UserListItemDto
     {
+        public int MutualCount { get; set; }
+        public string? RecommendationReason { get; set; }
         public int Id { get; set; }
         public string? Name { get; set; }
         public string? Username { get; set; }

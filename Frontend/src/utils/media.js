@@ -16,7 +16,7 @@ export function formatDuration(seconds) {
 }
 
 /**
- * Instagram-style playback rules shared by every player:
+ * Playback rules shared by every player:
  * - only one video/song plays at a time (starting one pauses the previous);
  * - one global mute switch: feed videos start muted, and unmuting applies everywhere.
  */

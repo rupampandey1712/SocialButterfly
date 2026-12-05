@@ -36,12 +36,12 @@ namespace SocialMediaWeb.Services.Classes
 
             if (media == null || media.Length == 0)
             {
-                throw new ArgumentException("Choose a photo or video for your story.");
+                throw new ArgumentException("Choose an image, GIF, video, or audio file for your story.");
             }
 
-            if (!MediaRules.IsImage(media) && !MediaRules.IsVideo(media))
+            if (!MediaRules.IsImage(media) && !MediaRules.IsVideo(media) && !MediaRules.IsAudio(media))
             {
-                throw new ArgumentException("Stories can only be photos or videos.");
+                throw new ArgumentException("Stories support images, GIFs, videos, and audio.");
             }
 
             if (music is { Length: > 0 })
@@ -103,6 +103,7 @@ namespace SocialMediaWeb.Services.Classes
             var stories = await _context.Stories
                 .AsNoTracking()
                 .Where(s => authorIds.Contains(s.UserId) && s.ExpiresAt > now && s.User != null && !s.User.IsDeleted)
+                .VisibleTo(_context, viewerId)
                 .OrderBy(s => s.CreatedAt)
                 .Select(s => new
                 {
@@ -176,8 +177,9 @@ namespace SocialMediaWeb.Services.Classes
             }
 
             // Public profiles: anyone can open an active story from the profile avatar.
+            // Private accounts: friends only (Audience), and blocked/suspended authors are never shown.
             var now = DateTime.UtcNow;
-            var hasStories = await _context.Stories.AnyAsync(s => s.UserId == userId && s.ExpiresAt > now);
+            var hasStories = await _context.Stories.Where(s => s.UserId == userId && s.ExpiresAt > now).VisibleTo(_context, viewerId).AnyAsync();
             if (!hasStories)
             {
                 return new List<StoryGroupDto>();
@@ -221,7 +223,7 @@ namespace SocialMediaWeb.Services.Classes
 
         public async Task MarkViewedAsync(int storyId, int viewerId)
         {
-            var story = await _context.Stories.AsNoTracking().FirstOrDefaultAsync(s => s.Id == storyId);
+            var story = await _context.Stories.AsNoTracking().Where(s => s.Id == storyId).VisibleTo(_context, viewerId).FirstOrDefaultAsync();
             if (story == null || story.UserId == viewerId)
             {
                 return;

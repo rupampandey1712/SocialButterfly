@@ -19,8 +19,12 @@ namespace SocialMediaWeb.Services.Classes
 
         public async Task<string> UploadAsync(IFormFile file, string containerName)
         {
+            // Every public upload path uses the same byte-signature check as private attachments.
+            var maximum = containerName == "profile-images" ? 10L * 1024 * 1024 : 80L * 1024 * 1024;
+            await AttachmentService.ValidateAsync(file, maximumBytes: maximum);
             var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
-            await containerClient.CreateIfNotExistsAsync(PublicAccessType.Blob);
+            // Private container: readers go through /api/PublicMedia, which works with Azure accounts that disallow anonymous access.
+            await containerClient.CreateIfNotExistsAsync(PublicAccessType.None);
 
             var blobName = SafeBlobName(file.FileName);
 
@@ -45,7 +49,8 @@ namespace SocialMediaWeb.Services.Classes
         public async Task<string> UploadBytesAsync(byte[] content, string fileName, string containerName)
         {
             var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
-            await containerClient.CreateIfNotExistsAsync(PublicAccessType.Blob);
+            // Private container: readers go through /api/PublicMedia, which works with Azure accounts that disallow anonymous access.
+            await containerClient.CreateIfNotExistsAsync(PublicAccessType.None);
 
             var blobName = SafeBlobName(fileName);
             var blobClient = containerClient.GetBlobClient(blobName);
@@ -103,6 +108,12 @@ namespace SocialMediaWeb.Services.Classes
 
         private string ToPublicUrl(Uri blobUri)
         {
+            if (_publicBaseUrl?.StartsWith('/') == true)
+            {
+                var parts = blobUri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                var offset = Array.FindIndex(parts, PublicMediaControllerContainer);
+                return offset < 0 ? blobUri.ToString() : _publicBaseUrl.TrimEnd('/') + "/" + string.Join('/', parts.Skip(offset));
+            }
             if (!string.IsNullOrWhiteSpace(_publicBaseUrl))
             {
                 var baseUri = new Uri(_publicBaseUrl);
@@ -128,6 +139,7 @@ namespace SocialMediaWeb.Services.Classes
         }
 
         private static readonly Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider ContentTypes = new();
+        private static bool PublicMediaControllerContainer(string container) => Controllers.PublicMediaController.PublicContainers.Contains(container);
 
         /// <summary>
         /// Random, collision-free blob name that keeps a short, sanitized hint of the original

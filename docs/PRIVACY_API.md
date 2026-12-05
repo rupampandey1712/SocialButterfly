@@ -1,0 +1,13 @@
+# Privacy API contract
+
+Policy version `2026-11-27` covers restricted registration retention, grievance deadlines and moderation evidence. Existing session-cookie authentication and CSRF checks apply.
+
+* `GET /api/privacy/config` is public: policy version, jurisdiction, configured operator contacts, guardian verification availability. Never returns verification secrets.
+* Registration requires `AcceptTerms=true`, `AcknowledgePrivacy=true`, the current `PolicyVersion`, and a valid birthday (13+ service minimum). Under-18 registration additionally requires an unused, unexpired guardian grant bound to the email and birthday. Failed validation creates no account.
+* `POST /api/privacy/guardian/request` accepts only an adult guardian's name/email and explicit declarations. Sends a short-lived code through configured SMTP; no child account information is collected at this stage.
+* `POST /api/privacy/guardian/verify` exchanges request ID and email code for a random private management token. Maximum five attempts, ten-minute code expiry. Email ownership alone never approves a guardian.
+* `GET /api/privacy/guardian/{id}` with `X-Guardian-Token` reads that guardian's status. `POST .../{id}/consent` requires the token, completed operator verification of adult identity/authority, child's email/birthday and explicit current-version consent; returns a single-use registration grant. `POST .../{id}/revoke` withdraws consent and locks the associated minor account immediately.
+* Admin-only `GET /api/privacy/guardian/reviews` and `POST .../{id}/review` support manual review. Approval requires an enabled, documented verification process and an opaque evidence reference; the application does not accept identity-document uploads or treat a declaration/email as identity verification. The verification process must be configured by the operator before real minors can register.
+* `POST /api/privacy/me/export` and `POST /api/privacy/me/delete` require an authenticated session plus current password. Exports exclude credentials, verification codes and other people's private account details. Deletion additionally requires exact `DELETE` confirmation; it removes account content and relationships, anonymizes the account tombstone, revokes sessions, and queues durable media cleanup. External recipients, provider retention and backups require the operator's retention process.
+
+Validation or pending/unconfigured guardian approval: 400; unauthenticated/wrong reauthentication: 401; forbidden admin: 403; invalid private guardian token: 404; concurrent state change: 409; rate limiting: 429. No API key or raw verification token is written to application logs. All privacy responses are private/no-store.

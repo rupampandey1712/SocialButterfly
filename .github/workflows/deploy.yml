@@ -1,0 +1,177 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# Never run two production deployments at once, and never cancel one halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # GitHub OIDC -> Azure; no long-lived Azure credentials in GitHub
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    env:
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Write deployment parameters
+        # Secrets pass through env vars into a private file, never into a command line or log.
+        env:
+          NAME_PREFIX: ${{ vars.AZURE_NAME_PREFIX || 'sbfly' }}
+          SQL_ADMIN_PASSWORD: ${{ secrets.AZURE_SQL_ADMIN_PASSWORD }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GENAI_MODEL: ${{ vars.GENAI_MODEL }}
+          GENAI_SAFETY_MODEL: ${{ vars.GENAI_SAFETY_MODEL }}
+          GENAI_DAILY_CALLS_PER_USER: ${{ vars.GENAI_DAILY_CALLS_PER_USER || '100' }}
+          GENAI_DAILY_CALLS_TOTAL: ${{ vars.GENAI_DAILY_CALLS_TOTAL || '0' }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT || '587' }}
+          SMTP_USERNAME: ${{ vars.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM_ADDRESS: ${{ vars.SMTP_FROM_ADDRESS }}
+          GIPHY_API_KEY: ${{ secrets.GIPHY_API_KEY }}
+          PRIVACY_BUSINESS_NAME: ${{ vars.PRIVACY_BUSINESS_NAME }}
+          PRIVACY_BUSINESS_ADDRESS: ${{ vars.PRIVACY_BUSINESS_ADDRESS }}
+          PRIVACY_SUPPORT_EMAIL: ${{ vars.PRIVACY_SUPPORT_EMAIL }}
+          PRIVACY_EMAIL: ${{ vars.PRIVACY_EMAIL }}
+          PRIVACY_GRIEVANCE_OFFICER: ${{ vars.PRIVACY_GRIEVANCE_OFFICER }}
+          CUSTOM_HOSTNAME: ${{ vars.CUSTOM_HOSTNAME }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GITHUB_OAUTH_CLIENT_ID: ${{ vars.GITHUB_OAUTH_CLIENT_ID }}
+          GITHUB_OAUTH_CLIENT_SECRET: ${{ secrets.GITHUB_OAUTH_CLIENT_SECRET }}
+          FACEBOOK_APP_ID: ${{ vars.FACEBOOK_APP_ID }}
+          FACEBOOK_APP_SECRET: ${{ secrets.FACEBOOK_APP_SECRET }}
+          APPLE_CLIENT_ID: ${{ vars.APPLE_CLIENT_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPLE_KEY_ID: ${{ vars.APPLE_KEY_ID }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
+          MFA_KEY: ${{ secrets.MFA_KEY }}
+        run: |
+          for required in RESOURCE_GROUP SQL_ADMIN_PASSWORD JWT_SECRET ADMIN_EMAIL ADMIN_PASSWORD PRIVACY_BUSINESS_NAME PRIVACY_BUSINESS_ADDRESS PRIVACY_SUPPORT_EMAIL PRIVACY_EMAIL PRIVACY_GRIEVANCE_OFFICER; do
+            if [[ -z "${!required//[[:space:]]/}" ]]; then echo "::error::Missing required setting $required (see docs/AZURE_CICD.md)"; exit 1; fi
+          done
+          for email in "$PRIVACY_EMAIL" "$PRIVACY_SUPPORT_EMAIL"; do
+            if [[ ! "$email" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]]; then
+              echo "::error::Provide valid public operator email addresses"
+              exit 1
+            fi
+          done
+          deployment_region=$(az group show --name "$RESOURCE_GROUP" --query location -o tsv)
+          umask 077
+          jq -n \
+            --arg location "$deployment_region" --arg namePrefix "$NAME_PREFIX" --arg sqlAdminPassword "$SQL_ADMIN_PASSWORD" --arg jwtSecret "$JWT_SECRET" \
+            --arg adminEmail "$ADMIN_EMAIL" --arg adminPassword "$ADMIN_PASSWORD" \
+            --arg nvidiaApiKey "$NVIDIA_API_KEY" --arg genAiModel "$GENAI_MODEL" \
+            --arg smtpHost "$SMTP_HOST" --argjson smtpPort "$SMTP_PORT" --arg smtpUsername "$SMTP_USERNAME" \
+            --arg smtpPassword "$SMTP_PASSWORD" --arg smtpFromAddress "$SMTP_FROM_ADDRESS" --arg giphyApiKey "$GIPHY_API_KEY" \
+            --arg privacyBusinessName "$PRIVACY_BUSINESS_NAME" --arg privacyBusinessAddress "$PRIVACY_BUSINESS_ADDRESS" \
+            --arg privacySupportEmail "$PRIVACY_SUPPORT_EMAIL" --arg privacyEmail "$PRIVACY_EMAIL" \
+            --arg privacyGrievanceOfficer "$PRIVACY_GRIEVANCE_OFFICER" --arg customHostname "$CUSTOM_HOSTNAME" \
+            --arg googleClientId "$GOOGLE_CLIENT_ID" --arg googleClientSecret "$GOOGLE_CLIENT_SECRET" \
+            --arg githubClientId "$GITHUB_OAUTH_CLIENT_ID" --arg githubClientSecret "$GITHUB_OAUTH_CLIENT_SECRET" \
+            --arg facebookAppId "$FACEBOOK_APP_ID" --arg facebookAppSecret "$FACEBOOK_APP_SECRET" \
+            --arg appleClientId "$APPLE_CLIENT_ID" --arg appleTeamId "$APPLE_TEAM_ID" --arg appleKeyId "$APPLE_KEY_ID" \
+            --arg applePrivateKey "$APPLE_PRIVATE_KEY" --arg mfaKey "$MFA_KEY" \
+            '{ "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+               contentVersion: "1.0.0.0",
+               parameters: ($ARGS.named | with_entries(.value = { value: .value })) }' \
+            > "$RUNNER_TEMP/params.json"
+
+      - name: Provision infrastructure (pass 1)
+        id: infra
+        run: |
+          outputs=$(az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "infra-${{ github.run_id }}" \
+            --template-file infra/azure/main.bicep \
+            --parameters @"$RUNNER_TEMP/params.json" \
+            --parameters deployApps=false \
+            --query properties.outputs -o json)
+          echo "acr_name=$(jq -r .acrName.value <<<"$outputs")" >> "$GITHUB_OUTPUT"
+          echo "acr_server=$(jq -r .acrLoginServer.value <<<"$outputs")" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to ACR
+        run: az acr login --name "${{ steps.infra.outputs.acr_name }}"
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: final
+          push: true
+          tags: |
+            ${{ steps.infra.outputs.acr_server }}/socialbutterfly-api:${{ env.IMAGE_TAG }}
+            ${{ steps.infra.outputs.acr_server }}/socialbutterfly-api:latest
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build and push Functions image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Backend/SocialMediaWeb.ChatFunctions/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.infra.outputs.acr_server }}/socialbutterfly-functions:${{ env.IMAGE_TAG }}
+            ${{ steps.infra.outputs.acr_server }}/socialbutterfly-functions:latest
+          cache-from: type=gha,scope=functions
+          cache-to: type=gha,mode=max,scope=functions
+
+      - name: Deploy container apps (pass 2)
+        id: apps
+        run: |
+          server="${{ steps.infra.outputs.acr_server }}"
+          url=$(az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "apps-${{ github.run_id }}" \
+            --template-file infra/azure/main.bicep \
+            --parameters @"$RUNNER_TEMP/params.json" \
+            --parameters deployApps=true \
+                         apiImage="$server/socialbutterfly-api:$IMAGE_TAG" \
+                         functionsImage="$server/socialbutterfly-functions:$IMAGE_TAG" \
+            --query properties.outputs.apiUrl.value -o tsv)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove parameters file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/params.json"
+
+      - name: Smoke test
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 10 "${{ steps.apps.outputs.url }}/api/privacy/config" > /dev/null; then
+              echo "API is answering."; exit 0
+            fi
+            echo "Waiting for the new revision ($attempt/30)..."; sleep 10
+          done
+          echo "::error::API did not answer within 5 minutes. Check the revision logs in Log Analytics."; exit 1

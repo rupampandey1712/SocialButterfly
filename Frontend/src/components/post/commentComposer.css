@@ -1,0 +1,16 @@
+.postAddComment.commentComposer { display: block; }
+.commentComposerRow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.commentComposerRow > input { flex: 1; min-width: 0; padding: 10px 0; font-size: 13px; }
+.commentComposerRow > .emojiTrigger { flex-shrink: 0; }
+.commentComposerRow .attachmentControls { gap: 3px; }
+.commentComposerRow .attachmentGifButton { width: 38px; height: 28px; padding: 4px; border: 1px solid var(--sb-border); border-radius: 6px; color: var(--sb-text); font-size: 11px; }
+.commentComposerRow > button[type="submit"] { flex-shrink: 0; min-width: 34px; font-size: 12px; }
+.commentComposer > .attachmentPreview { margin: 0 0 10px; }
+.commentGifPreview { position: relative; width: fit-content; max-width: 100%; margin-bottom: 12px; padding: 8px 38px 8px 8px; border: 1px solid var(--sb-border); border-radius: 12px; background: var(--sb-input-bg); }
+.commentGifPreview > img { display: block; max-width: 220px; max-height: 140px; border-radius: 8px; }
+.commentGifPreview > button { position: absolute; top: 3px; right: 3px; }
+.commentGifPreview > small { display: block; max-width: 220px; margin-top: 6px; color: var(--sb-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.commentComposerError { margin: 6px 0 0; color: #b42318; font-size: 12px; }
+:root[data-theme="dark"] .commentComposerError { color: #ffaaa0; }
+.postRecentComment { padding: 8px 0; }
+@media (max-width: 767px) { .commentComposerRow > input { font-size: 16px; } }

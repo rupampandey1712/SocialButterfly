@@ -19,7 +19,7 @@
 
 .exploreHeader p {
   margin: 2px 0 0;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
 }
 
@@ -27,7 +27,7 @@
   display: flex;
   padding: 12px;
   border-radius: 16px;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   color: #fff;
   animation: storyIconFloat 3.5s ease-in-out infinite;
 }
@@ -46,13 +46,13 @@
   margin-bottom: 28px;
   padding: 0 16px;
   border-radius: 12px;
-  background: var(--ig-elevated);
-  color: var(--ig-muted);
+  background: var(--sb-elevated);
+  color: var(--sb-muted);
   transition: box-shadow 200ms ease;
 }
 
 .exploreSearch:focus-within {
-  box-shadow: 0 0 0 2px var(--ig-blue);
+  box-shadow: 0 0 0 2px var(--sb-blue);
 }
 
 .exploreSearch input {
@@ -61,7 +61,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 15px;
 }
 
@@ -77,11 +77,11 @@
   align-items: center;
   gap: 10px;
   padding: 22px 16px 18px;
-  border: 1px solid var(--ig-border-soft);
+  border: 1px solid var(--sb-border-soft);
   border-radius: 18px;
-  background: var(--ig-surface);
+  background: var(--sb-surface);
   text-align: center;
-  transition: transform 300ms var(--ig-ease-spring), box-shadow 300ms ease, border-color 300ms ease;
+  transition: transform 300ms var(--sb-ease-spring), box-shadow 300ms ease, border-color 300ms ease;
 }
 
 .personCard:hover {
@@ -96,7 +96,7 @@
   align-items: center;
   gap: 2px;
   width: 100%;
-  color: var(--ig-text);
+  color: var(--sb-text);
 }
 
 .personAvatar {
@@ -104,12 +104,12 @@
   margin-bottom: 8px;
   padding: 3px;
   border-radius: 50%;
-  background: var(--ig-border-soft);
+  background: var(--sb-border-soft);
   transition: background 300ms ease;
 }
 
 .personCard:hover .personAvatar {
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   background-size: 200% 200%;
   animation: ringSpin 2s linear infinite;
 }
@@ -117,7 +117,7 @@
 .personAvatar img {
   width: 82px;
   height: 82px;
-  border: 3px solid var(--ig-surface);
+  border: 3px solid var(--sb-surface);
 }
 
 .personLink strong {
@@ -125,7 +125,7 @@
 }
 
 .personHandle {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 13px;
 }
 
@@ -133,7 +133,7 @@
   display: -webkit-box;
   margin-top: 6px;
   overflow: hidden;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 13px;
   line-height: 1.35;
   -webkit-line-clamp: 2;
@@ -142,7 +142,7 @@
 
 .personMeta {
   margin-top: 6px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
 }
 
@@ -153,7 +153,7 @@
 .exploreEmpty {
   grid-column: 1 / -1;
   padding: 40px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   text-align: center;
 }
 

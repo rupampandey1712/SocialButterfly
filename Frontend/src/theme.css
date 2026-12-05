@@ -1,0 +1,347 @@
+/* SocialButterfly theme: peacock palette (see BRAND_AND_IP_REVIEW.md). Photos and people lead; color is an accent. */
+:root {
+  /* Peacock palette: deep peacock blue -> peacock green -> feather-eye gold. */
+  --brand-deep: #0b4f6c;
+  --brand-primary: #00796b;
+  --brand-primary-hover: #00695c;
+  --brand-bright: #00a693;
+  --brand-gold: #e3b04b;
+  --brand-strong: #00695c;
+  --brand-tint: #e3f5f2;
+  --brand-gradient: linear-gradient(135deg, #0b4f6c 0%, #00796b 42%, #00a693 74%, #e3b04b 100%);
+  --danger: #c62828;
+  --danger-text: #b3261e;
+  --danger-tint: #fdecea;
+  --social-accent: var(--brand-bright);
+  --sb-unread: #eef8f6;
+  --sb-bg: #fafafa;
+  --sb-surface: #fff;
+  --sb-text: #101114;
+  --sb-muted: #62646c;
+  --sb-border: #e5e5e9;
+  --sb-border-soft: #efeff2;
+  --sb-blue: #00796b;
+  --sb-blue-hover: #00695c;
+  --sb-input-bg: #f5f5f7;
+  --sb-elevated: #f0f0f3;
+  --sb-elevated-hover: #e7e7ec;
+  --sb-surface-hover: #f5f5f7;
+  --sb-gradient: linear-gradient(35deg, #e3b04b 5%, #00a693 30%, #00796b 60%, #0b4f6c 100%);
+  --sb-nav-width: 244px;
+  --social-bg: var(--sb-bg);
+  --social-panel: var(--sb-surface);
+  --social-panel-strong: var(--sb-surface);
+  --social-border: var(--sb-border);
+  --social-text: var(--sb-text);
+  --social-muted: var(--sb-muted);
+  --social-primary: var(--sb-blue);
+  --social-primary-dark: var(--sb-blue-hover);
+  --social-shadow: 0 12px 40px #16182308;
+  --ui-focus: #00796b;
+  --dm-outgoing: linear-gradient(130deg, #00796b, #0b4f6c);
+}
+:root[data-theme="dark"] {
+  --brand-strong: #5ee0cc;
+  --brand-tint: #0d2a27;
+  --danger-text: #ff8a80;
+  --danger-tint: #3a1414;
+  --sb-unread: #0d2a27;
+  --sb-bg: #09090b;
+  --sb-surface: #111114;
+  --sb-text: #f5f5f7;
+  --sb-muted: #a0a0aa;
+  --sb-border: #2c2c32;
+  --sb-border-soft: #242429;
+  --sb-input-bg: #202025;
+  --sb-elevated: #24242a;
+  --sb-elevated-hover: #303037;
+  --sb-surface-hover: #202025;
+  --sb-blue: #4fd8c4;
+  --sb-blue-hover: #7ee6d6;
+  --social-bg: var(--sb-bg);
+  --social-panel: var(--sb-surface);
+  --social-panel-strong: var(--sb-surface);
+  --social-border: var(--sb-border);
+  --social-text: var(--sb-text);
+  --social-muted: var(--sb-muted);
+  --ui-focus: #5ee0cc;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+.skipContentLink{position:fixed;top:8px;left:8px;z-index:2000;padding:12px 18px;background:var(--sb-surface);color:var(--sb-text);border:2px solid var(--ui-focus);border-radius:6px;transform:translateY(-150%)}.skipContentLink:focus{transform:none}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+button, input, textarea, select { font-family: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 4px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--ui-focus) !important; outline-offset: 2px; }
+.igButton { min-height: 36px; border-radius: 8px; font-size: 13px; font-weight: 650; background: #00796b; color: #fff; }
+.igButton:hover { background: #00695c; }
+.igIconButton { border-radius: 50%; }
+.igIconButton:hover { opacity: 1; background: var(--sb-surface-hover); }
+.igIconButton:disabled { opacity: .4; }
+.igLinkButton:hover { color: var(--sb-blue-hover); }
+
+/* Familiar fixed navigation, with a compact rail at tablet widths. */
+.appNav { padding: 14px 16px 24px; border-color: var(--sb-border); }
+.navLogo { height: 90px; padding: 0 6px; }
+.appLogoMark { flex-shrink: 0; box-shadow: none; background: var(--sb-gradient); }
+.appLogoName { font-family: "Segoe Script", "Brush Script MT", cursive; font-size: 24px; font-weight: 700; letter-spacing: -1.3px; }
+.appLogoCompact .appLogoMark { width: 30px; height: 30px; border-radius: 9px; }
+.appLogoCompact .appLogoMark svg { width: 23px; height: 23px; }
+.appLogoCompact .appLogoName { font-size: 22px; }
+.appLogo:hover .appLogoMark { transform: none; }
+.navItems { gap: 8px; padding-top: 8px; }
+.navItem { min-height: 50px; padding: 12px; gap: 17px; border-radius: 11px; font-size: 16px; font-weight: 450; }
+.navItem.isActive { font-weight: 700; background: var(--sb-surface-hover); }
+.navIcon svg { font-size: 27px; }
+.navItem:hover .navIcon { transform: scale(1.04); }
+.appNav.isCollapsed { padding-left: 10px; padding-right: 10px; }
+.appNav.isCollapsed .appLogoText { display: none; }
+.navMoreMenu { border: 1px solid var(--sb-border); border-radius: 14px; box-shadow: 0 12px 36px #16182312; }
+.navPanel { border-radius: 0 18px 18px 0; box-shadow: 12px 0 32px #1618230a; }
+.navPanelTitle { font-size: 25px; font-weight: 650; padding-top: 30px; }
+.navUserRow, .navNotification { border-radius: 10px; }
+
+/* Feed: generous media, small controls, and an uninterrupted story rail. */
+.homeContainer { max-width: 1080px; padding: 30px 32px 60px; gap: 48px; align-items: flex-start; }
+.feed { flex: 1 1 620px; max-width: 630px; }
+.feedWrapper { max-width: 600px; }
+.feedToolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--sb-border); }
+.feedModes { margin: 0; border: 0; gap: 22px; }
+.feedModes button { padding: 3px 0; border: 0; font-size: 16px; font-weight: 650; color: var(--sb-muted); }
+.feedModes button[aria-pressed="true"] { color: var(--sb-text); }
+.feedNewPost { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+.stories { margin-bottom: 28px; }
+.storiesRail { gap: 17px; padding: 5px 2px; }
+.story { width: 69px; gap: 8px; }
+.storyRing { padding: 3px; }
+.storyRing .igAvatar { width: 62px; height: 62px; border: 3px solid var(--sb-surface); }
+.storyRing.isSeen .igAvatar { width: 64px; height: 64px; }
+.storyName { font-size: 11px; }
+.story:hover .storyRing:not(.isSeen):not(.isOwn) { animation: none; }
+.storyAddBadge { background: #00796b; }
+.storiesEmpty { max-width: 280px; white-space: normal; font-size: 12px; line-height: 1.7; padding-left: 14px; }
+.postCard { max-width: 520px; margin: 0 auto 26px; padding: 0 0 14px; border: 1px solid var(--sb-border); border-radius: 14px; background: var(--sb-surface); overflow: hidden; }
+.postCard:focus-visible { outline-offset: 3px; }
+.postCard .postHeader { padding: 15px 16px 13px; gap: 8px; }
+.postAuthor { gap: 10px; }
+.postAuthor .igAvatar { width: 34px; height: 34px; }
+.postAuthorName { font-size: 13px; font-weight: 650; }
+.postTime { font-size: 11px; color: var(--sb-muted); }
+.postMedia { border-left: 0; border-right: 0; border-radius: 0; min-height: 280px; background: var(--sb-elevated); }
+.postMediaContent { max-height: 650px; object-fit: contain; }
+.postCard .postBody { padding: 6px 16px 0; }
+.postActions { margin: 0 0 0 -8px; gap: 6px; }
+.postActions .igIconButton svg { font-size: 25px; }
+.postLikes { font-size: 13px; margin-bottom: 10px; }
+.postCaption { font-size: 13px; line-height: 1.65; margin-bottom: 10px; }
+.postViewComments { color: var(--sb-muted); font-size: 12px; }
+.postAddComment { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--sb-border-soft); }
+.postAddComment input { font-size: 12px; }
+.postAddComment .emojiTrigger { padding: 7px; }
+.postAddComment .emojiTrigger svg { font-size: 22px; }
+.postCard .postRecommendationReason { margin: -3px 16px 12px; padding: 0; color: var(--sb-muted); font-size: 10px; }
+.postTextOnly { min-height: 210px; padding: 35px 28px; border-radius: 0; background: radial-gradient(ellipse at 0 0, #dff3ef, transparent 70%), radial-gradient(ellipse at 100% 100%, #e3eef6, transparent 70%), #f5fbfa; color: #13221f; font-size: 22px; font-weight: 500; line-height: 1.65; letter-spacing: -.4px; white-space: pre-wrap; }
+:root[data-theme="dark"] .postTextOnly { background: radial-gradient(ellipse at 0 0, #0f2c2a, transparent 75%), #121b1c; color: #eaf6f3; }
+.postSkeleton { border-color: var(--sb-border-soft); }
+.feedEmpty, .feedEnd { margin: 12px auto; max-width: 480px; padding: 40px 20px; }
+.feedEmpty h3, .feedEnd h4 { font-size: 19px; letter-spacing: -.4px; }
+.feedEmpty p, .feedEnd p { font-size: 13px; line-height: 1.7; }
+.feedEmptyIcon, .feedEndCheck { width: 62px; height: 62px; background: var(--sb-surface); border: 1px solid var(--sb-border); color: var(--sb-text); }
+.feedEmptyIcon svg, .feedEndCheck svg { font-size: 32px; }
+
+/* Suggestions stay readable and use the available space instead of big gaps. */
+.rightbar { flex: 0 0 286px; padding: 10px 0 0; }
+.rightbarWrapper { top: 34px; }
+.rightbarAccount { padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--sb-border-soft); }
+.rightbarAccount .igAvatar { width: 48px; height: 48px; }
+.rightbarHeading { margin-bottom: 22px; font-size: 13px; }
+.rightbarSuggestions { gap: 21px; }
+.rightbarSuggestion { gap: 11px; }
+.rightbarName { font-size: 12px; font-weight: 650; }
+.rightbarSub { margin-top: 3px; font-size: 11px; line-height: 1.55; }
+.rightbarSuggestion .igAvatar { width: 38px; height: 38px; }
+.rightbarSuggestion .followLink { font-size: 11px; }
+.rightbarFooter { font-size: 10px; letter-spacing: .15px; color: var(--sb-muted); text-transform: none; line-height: 1.8; }
+
+/* Explore combines a media gallery with an actual people-discovery view. */
+.explorePage { max-width: 1010px; padding: 38px 28px 60px; }
+.exploreHeader { margin-bottom: 25px; }
+.exploreHeader h1 { font-size: 28px; letter-spacing: -.7px; font-weight: 650; }
+.exploreHeader p { margin-top: 6px; font-size: 13px; }
+.exploreIcon { display: none; }
+.exploreTabs { display: flex; gap: 24px; margin-bottom: 22px; border-bottom: 1px solid var(--sb-border); }
+.exploreTabs button { padding: 12px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--sb-muted); font-size: 14px; font-weight: 600; }
+.exploreTabs button[aria-pressed="true"] { color: var(--sb-text); border-bottom-color: var(--sb-text); }
+.exploreMediaGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 235px; gap: 5px; }
+.exploreTile { position: relative; min-width: 0; overflow: hidden; padding: 0; border: 0; border-radius: 3px; background: var(--sb-elevated); cursor: pointer; }
+.exploreTile:nth-child(10n+3) { grid-row: span 2; }
+.exploreTile img, .exploreTile video { width: 100%; height: 100%; object-fit: cover; transition: transform 250ms ease; }
+.exploreTile:hover img { transform: scale(1.025); }
+.exploreTileText { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 100%; padding: 22px; color: var(--sb-text); background: var(--sb-elevated); font-size: clamp(13px, 1.5vw, 20px); font-weight: 500; line-height: 1.7; overflow: hidden; overflow-wrap: anywhere; }
+.exploreTile:nth-child(3n+1) .exploreTileText { background: #e4f4f0; color: #12302b; }
+.exploreTile:nth-child(3n+2) .exploreTileText { background: #e5eef5; color: #14283a; }
+:root[data-theme="dark"] .exploreTileText, :root[data-theme="dark"] .exploreTile:nth-child(n) .exploreTileText { background: var(--sb-elevated); color: var(--sb-text); }
+.exploreTileType { position: absolute; right: 10px; top: 10px; color: white; filter: drop-shadow(0 1px 4px #0005); }
+.exploreTileOverlay { position: absolute; inset: 0; display: flex; gap: 8px; align-items: center; justify-content: center; background: #0005; color: white; font-size: 16px; font-weight: 650; opacity: 0; transition: opacity 180ms; }
+.exploreTile:hover .exploreTileOverlay, .exploreTile:focus-visible .exploreTileOverlay { opacity: 1; }
+.exploreNoPosts { text-align: center; padding: 70px 24px; }
+.exploreNoPosts h2 { margin-bottom: 12px; font-size: 23px; font-weight: 600; }
+.exploreNoPosts p { max-width: 350px; margin: 0 auto 22px; color: var(--sb-muted); font-size: 14px; line-height: 1.7; }
+.exploreLoadMore { display: flex; justify-content: center; margin-top: 24px; }
+.exploreSearch { background: var(--sb-input-bg); border: 1px solid var(--sb-border-soft); border-radius: 10px; }
+.exploreSearch input { height: 44px; font-size: 13px; }
+.exploreGrid { gap: 16px; }
+.personCard { padding: 26px 16px 20px; border-color: var(--sb-border); border-radius: 12px; }
+.personCard:hover { box-shadow: 0 8px 28px #16182308; border-color: var(--sb-border); transform: translateY(-2px); }
+.personCard:hover .personAvatar { animation: none; }
+.personLink strong { max-width: 100%; overflow-wrap: anywhere; font-size: 14px; font-weight: 650; }
+.personBio { font-size: 12px; line-height: 1.6; }
+.personCard .igButton { min-width: 120px; }
+
+/* Profile is a recognizable photo grid and clean account header. */
+.profilePage { max-width: 980px; padding: 42px 28px 60px; }
+.profileHeader { margin-bottom: 42px; align-items: center; }
+.profileAvatarCol { flex-basis: 260px; }
+.profileAvatar { width: 144px; height: 144px; }
+.profileTitleRow { gap: 10px; }
+.profileTitleRow h1 { font-size: 25px; font-weight: 450; letter-spacing: -.5px; }
+.profileStats { gap: 34px; font-size: 15px; padding: 0; }
+.profileStats strong { font-weight: 650; }
+.profileBioBlock { font-size: 13px; line-height: 1.7; }
+.profileTabs { gap: 46px; }
+.profileTab { height: 56px; font-size: 11px; letter-spacing: 1.2px; }
+.profileGrid { gap: 4px; }
+.profileTile { aspect-ratio: 4 / 5; border-radius: 3px; }
+.profileTileText { background: var(--sb-elevated); color: var(--sb-text); font-weight: 500; line-height: 1.7; }
+.profileTile:hover img, .profileTile:hover video { transform: scale(1.025); }
+
+
+/* The rest of the app uses the same surfaces, corners and readable hierarchy. */
+.igModalPanel { border: 1px solid var(--sb-border); border-radius: 16px; box-shadow: 0 24px 80px #0002; }
+.createPostHeader h2, .storyComposerHeader h2 { font-weight: 650; font-size: 15px; }
+.createPostCaption textarea { line-height: 1.7; font-size: 15px; }
+.postDetail { background: var(--sb-surface); }
+.postDetail .postMedia { border-radius: 0; }
+.postPageCard { border-radius: 12px; }
+.settingsPage { max-width: 1050px; padding-top: 16px; background: var(--sb-surface); }
+.settingsNav { flex-basis: 270px; }
+.settingsNav h1 { font-size: 24px; letter-spacing: -.5px; }
+.settingsNavItem { border-radius: 10px; font-size: 13px; }
+.settingsContent { padding: 38px 42px; }
+.settingsSection h2 { font-size: 23px; letter-spacing: -.5px; }
+.settingsLead { line-height: 1.7; }
+.settingsAvatarCard { border-radius: 14px; }
+.requestsPage { background: var(--sb-bg); }
+.requestsContainer { max-width: 950px; padding-top: 12px; }
+.requestsHeader { padding: 20px 0; background: transparent; border: 0; border-bottom: 1px solid var(--sb-border); border-radius: 0; box-shadow: none; }
+.requestsHeaderTitle h1 { font-size: 25px; font-weight: 650; letter-spacing: -.5px; }
+.requestsHeaderIcon { color: var(--sb-text); }
+.modernRequestCard { background: var(--sb-surface); border-color: var(--sb-border); border-radius: 12px; box-shadow: none; }
+.modernRequestCard:hover { box-shadow: 0 8px 28px #16182308; }
+.requestCardAvatar { border-radius: 50%; box-shadow: none; }
+.requestCardName { font-size: 14px; font-weight: 650; }
+.requestBtnConfirm, .requestsBrowseBtn { background: #00796b; color: #fff; }
+.requestBtnDelete, .requestBtnMessage { background: var(--sb-elevated); color: var(--sb-text); }
+.requestsEmpty, .requestsLoading { background: var(--sb-surface); border-color: var(--sb-border); box-shadow: none; }
+.studioPage { max-width: 1100px; padding-top: 38px; }
+.studioHeader h1 { font-size: 27px; font-weight: 650; letter-spacing: -.6px; }
+.studioIcon { animation: none; border-radius: 13px; }
+.agentStudio { background: var(--sb-surface); border-color: var(--sb-border); border-radius: 14px; }
+.agentStudio h2 { font-size: 20px; font-weight: 650; }
+.studioControls { border-radius: 14px; background: var(--sb-surface); }
+.studioCanvas { border-radius: 14px; }
+.authAurora { opacity: .15; }
+.authPhone { animation: none; transform: rotate(-3deg); }
+.authBubble { animation: none; box-shadow: 0 10px 28px #0001; }
+.authCard { background: var(--sb-surface); border: 1px solid var(--sb-border); border-radius: 10px; backdrop-filter: none; }
+.authBrand .appLogoName { font-size: 29px; }
+.authPrimary { min-height: 38px; border-radius: 8px; background: #00796b; }
+.authLegal { color: var(--sb-muted); }
+.keyboardHelpButton { border-color: var(--sb-border); box-shadow: 0 3px 10px #00005; }
+
+@media (min-width: 768px) and (max-height: 740px) {
+  .navLogo { height: 72px; }
+  .navItems { gap: 3px; }
+  .navItem { min-height: 44px; padding-top: 9px; padding-bottom: 9px; }
+}
+
+@media (min-width: 768px) and (max-width: 1263px) {
+  .appNav { padding: 14px 10px; }
+  .navLogo { padding: 0 9px; }
+  .appNav .appLogoText { display: none; }
+  .navItem { overflow: hidden; padding: 12px; gap: 17px; }
+}
+@media (max-width: 1199px) {
+  .rightbar { display: none; }
+  .homeContainer { max-width: 700px; padding: 28px 28px 50px; }
+  .feed { max-width: none; }
+}
+@media (max-width: 767px) {
+  body.hasAppNav { padding-top: 60px; padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+  .mobileTopbar { background: var(--sb-surface); border-color: var(--sb-border-soft); padding-left: 16px; }
+  .mobileTopbar .appLogoName { font-size: 22px; }
+  .mobileTopbar .appLogoMark { width: 29px; height: 29px; border-radius: 9px; }
+  .mobileTabbar { background: var(--sb-surface); height: calc(56px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); border-color: var(--sb-border); }
+  .mobileTab svg { font-size: 26px; }
+  .mobileTab[aria-current="page"] { color: var(--sb-text); }
+  .homeContainer { padding: 12px 0 24px; }
+  .feedWrapper { max-width: 600px; padding: 0; }
+  .feedToolbar { padding: 4px 16px 14px; margin-bottom: 14px; }
+  .feedModes { gap: 20px; }
+  .feedModes button { font-size: 15px; }
+  .feedNewPost { font-size: 11px; }
+  .stories { margin: 0 0 18px; padding: 0 12px; }
+  .storiesRail { gap: 12px; }
+  .storiesEmpty { max-width: 200px; padding-left: 5px; font-size: 11px; }
+  .postCard { max-width: 600px; border-left: 0; border-right: 0; border-radius: 0; margin-bottom: 18px; }
+  .postCard .postHeader { padding: 13px 14px; }
+  .postCard .postBody { padding-left: 14px; padding-right: 14px; }
+  .postTextOnly { min-height: 200px; padding: 28px 22px; font-size: 20px; }
+  .postMedia { min-height: 220px; }
+  .postMediaContent { max-height: 620px; }
+  .navPanel { box-shadow: none; border-radius: 0; }
+  .explorePage { padding: 24px 0 40px; }
+  .exploreHeader, .exploreTabs, .exploreSearch { margin-left: 16px; margin-right: 16px; }
+  .exploreHeader h1 { font-size: 24px; }
+  .exploreHeader p { font-size: 12px; }
+  .exploreGrid { padding: 0 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .exploreMediaGrid { grid-auto-rows: 170px; gap: 3px; }
+  .exploreTileText { padding: 12px; font-size: 13px; }
+  .personCard { min-width: 0; padding: 22px 12px 18px; }
+  .personAvatar img { width: 64px; height: 64px; }
+  .personCard .igButton { min-width: 0; width: 100%; }
+  .profilePage { padding: 24px 0 40px; }
+  .profileHeader { padding: 0 16px; margin-bottom: 25px; align-items: flex-start; }
+  .profileAvatarCol { flex-basis: auto; margin-right: 22px; }
+  .profileAvatar { width: 84px; height: 84px; }
+  .profileTitleRow h1 { font-size: 22px; }
+  .profileStats { gap: 16px; font-size: 12px; flex-wrap: wrap; }
+  .profileBioBlock { font-size: 12px; }
+  .profileGrid { gap: 3px; }
+  .profileTile { border-radius: 0; }
+  .profileTileText { font-size: 12px; padding: 10px; }
+  .settingsPage { display: block; padding-top: 0; }
+  .settingsNav { padding: 20px 16px 12px; border-right: 0; border-bottom: 1px solid var(--sb-border); }
+  .settingsContent { padding: 24px 20px; }
+  .requestsContainer { margin-top: 12px; padding: 0 16px; }
+  .requestsHeader { align-items: flex-start; gap: 12px; }
+  .requestsHeaderTitle h1 { font-size: 23px; }
+  .requestsHeaderTitle p { font-size: 12px; }
+  .requestsHeaderIcon { display: none; }
+  .requestsGrid { grid-template-columns: minmax(0, 1fr); }
+  .modernRequestCard { padding: 18px; }
+  .studioPage { padding: 24px 16px 40px; }
+  .studioHeader h1 { font-size: 24px; }
+  .igModalPanel { border-radius: 16px 16px 0 0; }
+  .igModalBackdrop { padding-top: 28px; }
+  .keyboardHelpButton { bottom: calc(72px + env(safe-area-inset-bottom)); right: 12px; }
+}
+@media (max-width: 480px) {
+  .exploreMediaGrid { grid-auto-rows: 120px; }
+  .profileTitleRow .igButton { font-size: 11px; min-height: 30px; padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

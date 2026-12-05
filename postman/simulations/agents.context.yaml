@@ -1,0 +1,58 @@
+purpose:
+  stands_in_for: NVIDIA NIM chat completions and embeddings used by the .NET writing assistants and feed RAG.
+  unblocks: Local verification of Agent Framework workflows, grounded feed answers and HTTP failure handling without live credentials.
+assumptions:
+  - id: nim-chat-contract
+    status: supported
+    claim: The integration sends bearer-authenticated JSON chat completions with model, messages and max_tokens to /v1/chat/completions.
+    reason: NVIDIA documents these fields; the local stand-in rejects missing credentials, wrong roles, and unsupported token-limit fields.
+    verification: Contract discovered through Orbit search/integrate and checked against NVIDIA API documentation. SDK integration tests exercise real HTTP against the stand-in.
+    source: https://docs.nvidia.com/nim/large-language-models/latest/api-reference.html
+    updated_at: "2026-11-01"
+  - id: workflow-propagation
+    status: supported
+    claim: In the simulated scenarios, four ordered model calls carry the prior deliverables and return an editable caption; the legacy text endpoint returns one text response.
+    reason: The real framework runtime and SDK ran against a mock that checks the preceding deliverable on each call.
+    verification: AgentSimulationTests.RealSdk_CompletesBothWorkflows_AndLegacyEndpoint passed for create-post, repurpose-post and generate-text; Postman logged the HTTP calls.
+    source: Backend/tests/SocialMediaWeb.Tests/AgentApiTests.cs; postman/mocks/nim-chat/default.js
+    updated_at: "2026-11-01"
+  - id: upstream-failures
+    status: supported
+    claim: In the simulated scenarios, upstream errors and unusable output do not produce successful drafts or expose provider error bodies; the workflow deadline returns 504.
+    reason: Real API/SDK tests assert status codes and secret redaction for the modeled failures.
+    verification: AgentSimulationTests exercises 401, 429, 503, malformed, empty, oversized, reviewer failure, truncated, filtered and slow responses. Unit tests separately verify cancellation stops remaining stages.
+    source: Backend/tests/SocialMediaWeb.Tests/AgentApiTests.cs; Backend/tests/SocialMediaWeb.Tests/AgentWorkflowTests.cs
+    updated_at: "2026-11-01"
+  - id: live-model-quality
+    status: unknown
+    claim: A configured live NIM model produces useful, grounded, complete captions within the configured budget.
+    reason: Deterministic stand-ins cannot establish model quality, account access or live provider availability.
+    verification: No paid/live NIM requests were made. Validate with the deployment's selected model and credentials.
+    source: docs/AGENT_WORKFLOWS.md
+    updated_at: "2026-11-01"
+  - id: nim-embedding-contract
+    status: supported
+    claim: Embeddings use bearer-authenticated POST /v1/embeddings with model, an input array, input_type query or passage, encoding_format float and truncate END.
+    reason: Orbit discovery supplied the endpoint contract; current NVIDIA documentation and a live model request confirmed the selected replacement model.
+    verification: nvidia/nemotron-3.5-embed-1b returned 2048-dimensional vectors; the retired nv-embedqa-e5-v5 returned 410. The Postman stand-in validates caller fields and returns deterministic four-dimensional vectors only for local tests.
+    source: https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3_5-embed-1b-infer
+    updated_at: "2026-11-05"
+  - id: grounded-rag-and-cache
+    status: supported
+    claim: The real authenticated API and Agent Framework SDK retrieve source text through Chroma, cite real post links, cache repeated answers in Redis and invalidate them after a post edit.
+    reason: The HTTP integration uses real local Chroma and Redis with deterministic embedding and chat HTTP responses supplied by this Postman simulation.
+    verification: RagIntegrationTests.HttpApi_UsesRealAgentSdkAndVectors_CachesAnswers_AndInvalidatesEdits passed; separate live Chroma author-filter/pruning and Redis TTL/lock-ownership checks passed. Backend suite 213 passed, 1 unrelated live-provider test skipped.
+    source: Backend/tests/SocialMediaWeb.Tests/RagIntegrationTests.cs; docs/RAG_AND_CACHING.md
+    updated_at: "2026-11-05"
+  - id: live-rag-synthetic-fixture
+    status: supported
+    claim: The configured live NVIDIA chat and embedding models answered one isolated synthetic garden-opening question with the expected facts and a valid source ID; the repeated answer was cached in real Redis.
+    reason: RagLiveTests exercised the real agent SDK, embeddings, Chroma and Redis against an in-memory fixture database containing only synthetic content.
+    verification: RagLiveTests.LiveProvider_AnswersOnlySyntheticFixture_AndCachesTheResult passed. This narrow check does not establish general answer quality, live access to user posts or provider uptime.
+    source: Backend/tests/SocialMediaWeb.Tests/RagLiveTests.cs; docs/RAG_AND_CACHING.md
+    updated_at: "2026-11-05"
+fingerprints:
+  - id: local-agent-tests
+    date: "2026-11-01"
+    commit: null
+    cli: "1.75.0"

@@ -22,7 +22,7 @@ public class ResponseLeakTests
         context.Friends.Add(new Friend { SenderId = 1, ReceiverId = 2, IsAccepted = true });
         await context.SaveChangesAsync();
 
-        var controller = new FriendsController(new FriendService(context), new PassThroughBlob())
+        var controller = new FriendsController(new FriendService(context), new PassThroughBlob(), context)
         {
             ControllerContext = new ControllerContext
             {

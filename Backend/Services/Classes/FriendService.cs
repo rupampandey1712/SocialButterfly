@@ -30,8 +30,8 @@ namespace SocialMediaWeb.Services.Classes
             }
 
             var usersExist = await _context.Users
-                .CountAsync(u => (u.Id == friendDto.SenderId || u.Id == friendDto.ReceiverId) && !u.IsDeleted);
-            if (usersExist != 2)
+                .CountAsync(u => (u.Id == friendDto.SenderId || u.Id == friendDto.ReceiverId) && !u.IsDeleted && u.SuspendedAt == null);
+            if (usersExist != 2 || await Audience.IsBlockedAsync(_context, friendDto.SenderId, friendDto.ReceiverId))
             {
                 throw new ArgumentException("Both users must exist and be active.");
             }

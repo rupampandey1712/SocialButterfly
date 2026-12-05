@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import CommentComposer from "./CommentComposer";
+import CommentRow from "./CommentRow";
 import { Link } from "react-router-dom";
 import { MoreHoriz } from "@mui/icons-material";
 import PostMedia from "./PostMedia";
@@ -6,8 +8,6 @@ import PostActions from "./PostActions";
 import PostOptions from "./PostOptions";
 import PostModal from "./PostModal";
 import { usePostLike } from "./usePostLike";
-import { addComment } from "../../utils/posts";
-import { getCurrentUser } from "../../utils/session";
 import { getPublicImageUrl, DEFAULT_AVATAR } from "../../utils/image";
 import { timeAgo } from "../../utils/time";
 import { showToast } from "../toast/Toaster";
@@ -19,34 +19,16 @@ export default function PostCard({ post, onUpdate, onDelete, index = 0 }) {
   const [showDetail, setShowDetail] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [comment, setComment] = useState("");
-  const [isPosting, setIsPosting] = useState(false);
+  const [recentComment, setRecentComment] = useState(null);
+  const commentRef = useRef(null);
   const like = usePostLike(post, onUpdate);
   const author = post.user;
   const authorLink = author ? `/profile/${author.id}` : "#";
   const caption = post.description || "";
   const isLongCaption = caption.length > captionPreviewLength;
 
-  const submitComment = async (event) => {
-    event.preventDefault();
-    const text = comment.trim();
-    const { id: userId } = getCurrentUser();
-    if (!text || !userId || isPosting) return;
-    setIsPosting(true);
-    try {
-      await addComment(post.id, userId, text);
-      setComment("");
-      onUpdate({ ...post, commentCount: post.commentCount + 1 });
-      showToast("Comment posted");
-    } catch {
-      showToast("Couldn't post comment");
-    } finally {
-      setIsPosting(false);
-    }
-  };
-
   return (
-    <article className="postCard igFadeUp" style={{ animationDelay: `${Math.min(index, 5) * 70}ms` }}>
+    <article className="postCard igFadeUp" tabIndex={0} aria-label={`Post by ${author?.name || "User"}`} style={{ animationDelay: `${Math.min(index, 5) * 70}ms` }}>
       <header className="postHeader">
         <Link to={authorLink} className="postAuthor">
           <span className="igRing">
@@ -67,6 +49,7 @@ export default function PostCard({ post, onUpdate, onDelete, index = 0 }) {
           <MoreHoriz />
         </button>
       </header>
+      {post.recommendationReason && <p className="postRecommendationReason">{post.recommendationReason}</p>}
 
       {post.imagePath ? (
         <PostMedia post={post} onDoubleTap={() => like({ onlyLike: true })} />
@@ -93,18 +76,12 @@ export default function PostCard({ post, onUpdate, onDelete, index = 0 }) {
           </button>
         )}
 
-        <form className="postAddComment" onSubmit={submitComment}>
-          <input
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            placeholder="Add a comment…"
-            aria-label="Add a comment"
-            maxLength={500}
-          />
-          {comment.trim() && (
-            <button type="submit" className="igLinkButton igFadeIn" disabled={isPosting}>Post</button>
-          )}
-        </form>
+        {recentComment && <CommentRow {...recentComment} className="postRecentComment commentNew" />}
+        <CommentComposer postId={post.id} inputRef={commentRef} onPosted={(created) => {
+          setRecentComment(created);
+          onUpdate({ ...post, commentCount: post.commentCount + 1 });
+          showToast("Comment posted");
+        }} />
       </div>
 
       {showDetail && (

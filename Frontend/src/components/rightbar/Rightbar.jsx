@@ -2,13 +2,13 @@ import "./rightbar.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import FollowButton from "../follow/FollowButton";
-import { fetchSuggestions } from "../../utils/account";
+import { fetchSuggestions, FOLLOW_CHANGED_EVENT } from "../../utils/account";
 import { getCurrentUser, logout } from "../../utils/session";
 import { getPublicImageUrl, DEFAULT_AVATAR } from "../../utils/image";
 
 const suggestionLimit = 5;
 
-/** Instagram's right column: the signed-in account plus "Suggested for you". */
+/** Right column: the signed-in account plus "Suggested for you". */
 export default function Rightbar() {
   const user = getCurrentUser();
   const [suggestions, setSuggestions] = useState(null);
@@ -19,11 +19,17 @@ export default function Rightbar() {
       return;
     }
     let isActive = true;
-    fetchSuggestions(user.id, suggestionLimit)
-      .then((data) => isActive && setSuggestions(data))
+    let version = 0;
+    const refresh = () => {
+      const request = ++version;
+      return fetchSuggestions(user.id, suggestionLimit)
+      .then((data) => isActive && request === version && setSuggestions(data))
       // On failure show nothing rather than "you're following everyone".
-      .catch(() => isActive && setSuggestions(false));
-    return () => { isActive = false; };
+      .catch(() => isActive && request === version && setSuggestions(false));
+    };
+    refresh();
+    window.addEventListener(FOLLOW_CHANGED_EVENT, refresh);
+    return () => { isActive = false; window.removeEventListener(FOLLOW_CHANGED_EVENT, refresh); };
   }, [user.id]);
 
   return (
@@ -49,10 +55,11 @@ export default function Rightbar() {
 
         <div className="rightbarHeading">
           <span>Suggested for you</span>
-          <Link to="/explore" className="rightbarSeeAll">See all</Link>
+          <Link to="/explore?tab=people" className="rightbarSeeAll">See all</Link>
         </div>
 
         <ul className="rightbarSuggestions">
+          {suggestions === false && <li><span className="rightbarSub">Suggestions are temporarily unavailable.</span><button className="igLinkButton" type="button" onClick={() => window.dispatchEvent(new Event(FOLLOW_CHANGED_EVENT))}>Retry</button></li>}
           {suggestions === null &&
             [0, 1, 2].map((i) => (
               <li key={i} className="rightbarSuggestion">
@@ -86,7 +93,7 @@ export default function Rightbar() {
               </Link>
               <div className="rightbarAccountText">
                 <Link to={`/profile/${candidate.id}`} className="rightbarName">{candidate.username || candidate.name}</Link>
-                <span className="rightbarSub">{candidate.followsYou ? "Follows you" : "Suggested for you"}</span>
+                <span className="rightbarSub">{candidate.recommendationReason || (candidate.followsYou ? "Follows you" : "Suggested for you")}</span>
               </div>
               <FollowButton
                 user={candidate}

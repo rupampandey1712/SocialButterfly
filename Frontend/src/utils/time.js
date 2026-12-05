@@ -17,7 +17,7 @@ export function parseApiDate(value) {
   return new Date(value);
 }
 
-/** Instagram-style compact relative time: "3h", "2d", "now". */
+/** Compact relative time: "3h", "2d", "now". */
 export function timeAgo(value) {
   if (!value) return "";
   const date = parseApiDate(value);

@@ -33,7 +33,7 @@
   background: rgba(38, 38, 38, 0.75);
   color: #fff;
   cursor: pointer;
-  transition: transform 200ms var(--ig-ease-spring), background 160ms ease;
+  transition: transform 200ms var(--sb-ease-spring), background 160ms ease;
 }
 
 .mediaMuteButton:hover { background: rgba(38, 38, 38, 0.95); }
@@ -80,8 +80,8 @@
   transform: translate(-50%, -50%);
   cursor: pointer;
   backdrop-filter: blur(4px);
-  animation: bigPlayIn 300ms var(--ig-ease-spring) both;
-  transition: transform 200ms var(--ig-ease-spring);
+  animation: bigPlayIn 300ms var(--sb-ease-spring) both;
+  transition: transform 200ms var(--sb-ease-spring);
 }
 
 .videoBigPlay:hover { transform: translate(-50%, -50%) scale(1.08); }
@@ -103,7 +103,7 @@
   background: rgba(0, 0, 0, 0.5);
   color: #fff;
   pointer-events: none;
-  animation: videoFlash 650ms var(--ig-ease) forwards;
+  animation: videoFlash 650ms var(--sb-ease) forwards;
 }
 
 .videoFlash svg { font-size: 44px; }
@@ -177,7 +177,7 @@
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
   transform: scale(0);
-  transition: transform 160ms var(--ig-ease-spring);
+  transition: transform 160ms var(--sb-ease-spring);
 }
 
 .videoProgress:hover .videoProgressHandle,
@@ -270,7 +270,7 @@
   background: linear-gradient(#eee, #999);
   transform: rotate(-28deg);
   transform-origin: top center;
-  transition: transform 600ms var(--ig-ease-spring);
+  transition: transform 600ms var(--sb-ease-spring);
 }
 
 .musicPlayer.isPlaying .musicTonearm { transform: rotate(-8deg); }
@@ -374,7 +374,7 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-  transition: transform 160ms var(--ig-ease-spring);
+  transition: transform 160ms var(--sb-ease-spring);
 }
 
 .musicTimeline:hover .musicTimelineHandle,
@@ -403,7 +403,7 @@
   background: none;
   color: #fff;
   cursor: pointer;
-  transition: transform 200ms var(--ig-ease-spring);
+  transition: transform 200ms var(--sb-ease-spring);
 }
 
 .musicControls button:active { transform: scale(0.85); }
@@ -444,7 +444,7 @@
   font-weight: 600;
   backdrop-filter: blur(8px);
   pointer-events: none;
-  animation: fadeUp 360ms var(--ig-ease) both;
+  animation: fadeUp 360ms var(--sb-ease) both;
 }
 
 .soundtrackIcon {

@@ -1,29 +1,81 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace SocialMediaWeb.Models
 {
-    public class ApplicationDbContext:DbContext
+    public partial class ApplicationDbContext:DbContext
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }
 
+        public DbSet<RetainedRecord> RetainedRecords => Set<RetainedRecord>();
         public DbSet<User> Users => Set<User>();
+        public DbSet<GuardianConsent> GuardianConsents => Set<GuardianConsent>();
+        public DbSet<MediaErasure> MediaErasures => Set<MediaErasure>();
         public DbSet<SocialMediaPost> Posts => Set<SocialMediaPost>();
         public DbSet<Comment> Comments => Set<Comment>();
         public DbSet<Like> Likes => Set<Like>();
 
         public DbSet<Friend> Friends => Set<Friend>();
         public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+        public DbSet<MediaAttachment> MediaAttachments => Set<MediaAttachment>();
         public DbSet<Notification> Notifications => Set<Notification>();
         public DbSet<Follow> Follows => Set<Follow>();
         public DbSet<Story> Stories => Set<Story>();
         public DbSet<StoryView> StoryViews => Set<StoryView>();
         public DbSet<VerificationCode> VerificationCodes => Set<VerificationCode>();
         public DbSet<GeneratedImage> GeneratedImages => Set<GeneratedImage>();
+        public DbSet<Block> Blocks => Set<Block>();
+        public DbSet<MessageRequest> MessageRequests => Set<MessageRequest>();
+        public DbSet<Report> Reports => Set<Report>();
+        public DbSet<ModerationAction> ModerationActions => Set<ModerationAction>();
+        public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
+        public DbSet<MfaRecoveryCode> MfaRecoveryCodes => Set<MfaRecoveryCode>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<RagCorpusState>().HasData(new RagCorpusState { Id = 1, Version = 0 });
+            modelBuilder.Entity<MediaAttachment>().HasIndex(a => a.OwnerId);
+
+            modelBuilder.Entity<Block>(entity =>
+            {
+                entity.HasIndex(b => new { b.BlockerId, b.BlockedId }).IsUnique();
+                entity.HasIndex(b => b.BlockedId);
+                entity.HasOne(b => b.Blocker).WithMany().HasForeignKey(b => b.BlockerId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(b => b.Blocked).WithMany().HasForeignKey(b => b.BlockedId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<MessageRequest>(entity =>
+            {
+                entity.HasIndex(r => new { r.SenderId, r.ReceiverId }).IsUnique();
+                entity.HasIndex(r => new { r.ReceiverId, r.Status });
+                entity.HasOne(r => r.Sender).WithMany().HasForeignKey(r => r.SenderId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(r => r.Receiver).WithMany().HasForeignKey(r => r.ReceiverId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<Report>(entity =>
+            {
+                entity.HasIndex(r => new { r.Status, r.CreatedAt });
+                entity.HasIndex(r => new { r.TargetType, r.TargetId });
+                entity.HasIndex(r => r.TargetUserId);
+                entity.HasIndex(r => r.ReporterId);
+                entity.HasOne(r => r.Reporter).WithMany().HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<ModerationAction>().HasIndex(a => a.CreatedAt);
+            modelBuilder.Entity<ExternalLogin>(entity =>
+            {
+                // One account per provider identity, and one identity per provider per account.
+                entity.HasIndex(l => new { l.Provider, l.ProviderKey }).IsUnique();
+                entity.HasIndex(l => new { l.UserId, l.Provider }).IsUnique();
+                entity.HasOne(l => l.User).WithMany(u => u.ExternalLogins).HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<MfaRecoveryCode>(entity =>
+            {
+                entity.HasIndex(c => c.UserId);
+                entity.HasOne<User>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<User>().HasIndex(u => u.Email).HasFilter("[Email] IS NOT NULL");
+            modelBuilder.Entity<MediaAttachment>().HasOne<User>().WithMany().HasForeignKey(a => a.OwnerId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<ChatMessage>().HasOne(m => m.Attachment).WithMany().HasForeignKey(m => m.AttachmentId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<Comment>().HasOne(c => c.Attachment).WithMany().HasForeignKey(c => c.AttachmentId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SocialMediaPost>()
                 .HasMany(p => p.Comments)
                 .WithOne(c => c.SocialMediaPost)
@@ -107,6 +159,7 @@ namespace SocialMediaWeb.Models
 
             modelBuilder.Entity<User>(entity =>
             {
+                entity.HasOne(u => u.GuardianConsent).WithMany().HasForeignKey(u => u.GuardianConsentId).OnDelete(DeleteBehavior.NoAction);
                 entity.HasIndex(u => u.Username)
                     .IsUnique()
                     .HasFilter("[Username] IS NOT NULL");

@@ -1,14 +1,14 @@
 import { useLocation } from 'react-router-dom';
 import { Button, Dropdown, Image } from 'react-bootstrap';
-import { Icon } from '@iconify/react';
-import ProfilePicture from '../assets/img/team-1-800x800.jpg';
+import { Icon } from './LocalIcon';
+import { logout } from '../../utils/session';
+const ProfilePicture = "/brand/avatar.svg";
 
 
 export default function AdminNavbar({ showSidebar, setShowSidebar }) {
     const location = useLocation().pathname;
-    const title = location === '/'
-        ? 'Dashboard'
-        : location.replace('/', '').replace(/-/g, ' ');
+    const titles = { '/': 'Dashboard', '/reports': 'Reports', '/users': 'Accounts', '/calendar': 'Posting calendar', '/guardian-reviews': 'Guardian reviews' };
+    const title = titles[location] || (location.startsWith('/users/') ? 'Account review' : location.replace('/', '').replace(/-/g, ' '));
 
     return (
         <nav className="admin-navbar bg-light-blue-500 md:ml-64 py-6 px-3">
@@ -62,10 +62,9 @@ export default function AdminNavbar({ showSidebar, setShowSidebar }) {
                                 <Image src={ProfilePicture} alt="Admin profile" className="admin-avatar" />
                             </Dropdown.Toggle>
                             <Dropdown.Menu>
-                                <Dropdown.Item>Profile</Dropdown.Item>
-                                <Dropdown.Item>Account settings</Dropdown.Item>
+                                <Dropdown.Item href="/settings">Account settings</Dropdown.Item>
                                 <Dropdown.Divider />
-                                <Dropdown.Item>Sign out</Dropdown.Item>
+                                <Dropdown.Item onClick={logout}>Sign out</Dropdown.Item>
                             </Dropdown.Menu>
                         </Dropdown>
                     </div>

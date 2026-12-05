@@ -40,26 +40,12 @@ namespace SocialMediaWeb.Services.Classes
                 Name = u.Name,
                 Email = u.Email,
                 IsDeleted = u.IsDeleted,
+                IsSuspended = u.SuspendedAt != null,
                 Imagepath = u.ImagePath,
                 Role = u.Role
 
             });
         }
 
-        public async Task UpdateIsUserDelete(int id, UpdateUserFlag flag)
-        {
-            var user = await _context.Users.FindAsync(id);
-
-            if(user == null) {
-
-                throw new NullReferenceException();
-
-            }
-
-            user.IsDeleted = flag.IsDeleted;
-
-            await _context.SaveChangesAsync();
-
-        }
     }
 }

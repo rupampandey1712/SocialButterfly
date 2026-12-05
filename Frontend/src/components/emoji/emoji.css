@@ -1,0 +1,11 @@
+.emojiPicker { width: 380px; padding: 22px; color: var(--sb-text); }
+.emojiPicker h2 { font-size: 18px; margin: 0 0 16px; }
+.emojiPicker input { width: 100%; padding: 10px; border: 1px solid var(--sb-border); border-radius: 8px; background: var(--sb-surface); color: inherit; }
+.emojiCategories { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0; }
+.emojiCategories button { padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font-size: 12px; }
+.emojiCategories button[aria-pressed="true"] { background: var(--sb-surface-hover); color: var(--sb-blue, #00796b); }
+.emojiGrid { display: grid; grid-template-columns: repeat(6, 1fr); max-height: 280px; overflow: auto; gap: 4px; }
+.emojiGrid button { border: 0; border-radius: 8px; background: transparent; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 26px; padding: 8px 0; cursor: pointer; }
+.emojiGrid button:hover { background: var(--sb-surface-hover); }
+.emojiPicker button:focus-visible, .emojiTrigger:focus-visible { outline: 2px solid var(--sb-blue, #00796b); outline-offset: 2px; }
+.emojiTrigger { flex-shrink: 0; }

@@ -1,0 +1,11 @@
+version: 1
+name: giphy
+slug: giphy
+protocol: http
+port: 4511
+interceptRequests: true
+origin: api.giphy.com
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true

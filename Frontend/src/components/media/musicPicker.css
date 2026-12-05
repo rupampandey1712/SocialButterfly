@@ -1,6 +1,6 @@
 .musicPicker {
   margin-top: 12px;
-  animation: fadeUp 320ms var(--ig-ease) both;
+  animation: fadeUp 320ms var(--sb-ease) both;
 }
 
 .musicPickerAdd {
@@ -9,18 +9,18 @@
   gap: 12px;
   width: 100%;
   padding: 10px 12px;
-  border: 1px dashed var(--ig-border);
+  border: 1px dashed var(--sb-border);
   border-radius: 12px;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   text-align: left;
   cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, transform 200ms var(--ig-ease-spring);
+  transition: background 160ms ease, border-color 160ms ease, transform 200ms var(--sb-ease-spring);
 }
 
 .musicPickerAdd:hover {
-  border-color: #962fbf;
-  background: var(--ig-surface-hover);
+  border-color: #0e6e7e;
+  background: var(--sb-surface-hover);
   transform: translateY(-1px);
 }
 
@@ -31,7 +31,7 @@
 }
 
 .musicPickerAdd small {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
 }
 
@@ -39,7 +39,7 @@
   display: flex;
   padding: 8px;
   border-radius: 10px;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   color: #fff;
 }
 
@@ -49,8 +49,8 @@
   gap: 10px;
   padding: 10px;
   border-radius: 12px;
-  background: var(--ig-elevated);
-  animation: checkIn 360ms var(--ig-ease-spring) both;
+  background: var(--sb-elevated);
+  animation: checkIn 360ms var(--sb-ease-spring) both;
 }
 
 .musicPickerPlay {
@@ -64,10 +64,10 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: conic-gradient(#d62976 var(--progress), transparent 0), var(--ig-gradient);
+  background: conic-gradient(#00796b var(--progress), transparent 0), var(--sb-gradient);
   color: #fff;
   cursor: pointer;
-  transition: transform 200ms var(--ig-ease-spring);
+  transition: transform 200ms var(--sb-ease-spring);
 }
 
 .musicPickerPlay::before {
@@ -75,7 +75,7 @@
   position: absolute;
   inset: 3px;
   border-radius: 50%;
-  background: #962fbf;
+  background: #0e6e7e;
 }
 
 .musicPickerPlay svg { position: relative; z-index: 1; }
@@ -83,8 +83,8 @@
 .musicPickerPlay.isPlaying { animation: musicPulse 1.4s ease-in-out infinite; }
 
 @keyframes musicPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(214, 41, 118, 0.45); }
-  50% { box-shadow: 0 0 0 8px rgba(214, 41, 118, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 121, 107, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(0, 121, 107, 0); }
 }
 
 .musicPickerFields {
@@ -102,12 +102,12 @@
   border-radius: 6px;
   outline: 0;
   background: transparent;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 13px;
 }
 
 .musicPickerFields input:first-child { font-weight: 600; }
-.musicPickerFields input:focus { background: var(--ig-surface); }
+.musicPickerFields input:focus { background: var(--sb-surface); }
 
 .musicPickerRemove {
   display: flex;
@@ -115,9 +115,9 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   cursor: pointer;
-  transition: transform 200ms var(--ig-ease-spring), color 160ms ease;
+  transition: transform 200ms var(--sb-ease-spring), color 160ms ease;
 }
 
 .musicPickerRemove:hover { color: var(--social-danger); transform: rotate(90deg); }

@@ -3,44 +3,18 @@ import { Link } from "react-router-dom";
 import { MoreHoriz } from "@mui/icons-material";
 import PostMedia from "./PostMedia";
 import PostActions from "./PostActions";
+import CommentComposer from "./CommentComposer";
+import CommentRow from "./CommentRow";
 import PostOptions from "./PostOptions";
 import { usePostLike } from "./usePostLike";
-import { addComment, fetchComments } from "../../utils/posts";
-import { getCurrentUser } from "../../utils/session";
+import { fetchComments } from "../../utils/posts";
 import { getPublicImageUrl, DEFAULT_AVATAR } from "../../utils/image";
 import { timeAgo } from "../../utils/time";
-import { showToast } from "../toast/Toaster";
 import "./post.css";
 
-function CommentRow({ user, text, createdAt, className = "", style }) {
-  return (
-    <div className={`commentRow ${className}`} style={style}>
-      <Link to={user ? `/profile/${user.id}` : "#"}>
-        <img
-          className="igAvatar"
-          width={32}
-          height={32}
-          src={getPublicImageUrl(user?.imagePath)}
-          alt=""
-          onError={(e) => { e.currentTarget.src = DEFAULT_AVATAR; }}
-        />
-      </Link>
-      <div className="commentBody">
-        <p>
-          <Link to={user ? `/profile/${user.id}` : "#"} className="postCaptionName">{user?.name || "User"}</Link>{" "}
-          {text}
-        </p>
-        <time dateTime={createdAt}>{timeAgo(createdAt)}</time>
-      </div>
-    </div>
-  );
-}
-
-/** Instagram's post view: media on the left, header + comments + actions on the right. */
+/** Post view: media on the left, header + comments + actions on the right. */
 export default function PostDetail({ post, onUpdate, onDelete }) {
   const [comments, setComments] = useState(null);
-  const [newComment, setNewComment] = useState("");
-  const [isPosting, setIsPosting] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const inputRef = useRef(null);
   const listRef = useRef(null);
@@ -54,27 +28,6 @@ export default function PostDetail({ post, onUpdate, onDelete }) {
       .catch(() => isActive && setComments([]));
     return () => { isActive = false; };
   }, [post.id]);
-
-  const submitComment = async (event) => {
-    event.preventDefault();
-    const text = newComment.trim();
-    const { id: userId } = getCurrentUser();
-    if (!text || !userId || isPosting) return;
-    setIsPosting(true);
-    try {
-      const created = await addComment(post.id, userId, text);
-      setComments((prev) => [...(prev || []), { ...created, isNew: true }]);
-      setNewComment("");
-      onUpdate({ ...post, commentCount: post.commentCount + 1 });
-      requestAnimationFrame(() => {
-        listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-      });
-    } catch {
-      showToast("Couldn't post comment");
-    } finally {
-      setIsPosting(false);
-    }
-  };
 
   return (
     <div className={`postDetail ${post.imagePath ? "" : "noMedia"}`}>
@@ -127,8 +80,11 @@ export default function PostDetail({ post, onUpdate, onDelete }) {
             comments.map((c, i) => (
               <CommentRow
                 key={c.id}
+                id={c.id}
                 user={c.user}
                 text={c.text}
+                attachment={c.attachment}
+                gifId={c.gifId}
                 createdAt={c.createdAt}
                 className={c.isNew ? "commentNew" : "igFadeUp"}
                 style={c.isNew ? undefined : { animationDelay: `${Math.min(i, 8) * 40}ms` }}
@@ -140,19 +96,11 @@ export default function PostDetail({ post, onUpdate, onDelete }) {
         <div className="postDetailFooter">
           <PostActions post={post} onLike={() => like()} onComment={() => inputRef.current?.focus()} />
           <time className="postDetailTime" dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
-          <form className="postAddComment postDetailForm" onSubmit={submitComment}>
-            <input
-              ref={inputRef}
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
-              placeholder="Add a comment…"
-              aria-label="Add a comment"
-              maxLength={500}
-            />
-            <button type="submit" className="igLinkButton" disabled={!newComment.trim() || isPosting}>
-              Post
-            </button>
-          </form>
+          <CommentComposer postId={post.id} inputRef={inputRef} className="postDetailForm" onPosted={(created) => {
+            setComments((previous) => [...(previous || []), { ...created, isNew: true }]);
+            onUpdate({ ...post, commentCount: post.commentCount + 1 });
+            requestAnimationFrame(() => listRef.current?.scrollTo?.({ top: listRef.current.scrollHeight, behavior: "smooth" }));
+          }} />
         </div>
       </div>
 

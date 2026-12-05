@@ -184,7 +184,8 @@ public class InputHardeningTests
         public Task<UserProfileDto> GetProfileAsync(int userId, int? viewerId) => throw new NotSupportedException();
         public Task<RegisterResponseDto> RegisterWithResultAsync(UserRegistrationDto registrationDto) => throw new NotSupportedException();
         public Task<SocialMediaWeb.Models.User?> FindByIdentifierAsync(string identifier) => throw new NotSupportedException();
-        public UserResponseDto ToLoginResponse(SocialMediaWeb.Models.User user) => throw new NotSupportedException();
+        public UserResponseDto ToLoginResponse(SocialMediaWeb.Models.User user, bool secondFactorVerified = false) => throw new NotSupportedException();
+        public Task<RegisterResponseDto> RegisterExternalAsync(UserRegistrationDto registrationDto, ExternalIdentity external) => throw new NotSupportedException();
         public Task<AvailabilityDto> CheckAvailabilityAsync(string? username, string? email, string? phone, string? name) => throw new NotSupportedException();
         public Task<UserSettingsDto> GetSettingsAsync(int userId) => throw new NotSupportedException();
         public Task<UserSettingsDto> UpdateSettingsAsync(int userId, UpdateSettingsDto dto) => throw new NotSupportedException();

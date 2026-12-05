@@ -29,7 +29,7 @@
 .feedEnd p {
   max-width: 320px;
   margin: 0 0 12px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
 }
 
@@ -41,9 +41,9 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   color: #fff;
-  animation: checkIn 600ms var(--ig-ease-spring) both;
+  animation: checkIn 600ms var(--sb-ease-spring) both;
 }
 
 .feedEmptyIcon svg,
@@ -54,3 +54,6 @@
 @media (max-width: 767px) {
   .feedWrapper { padding: 0 12px; }
 }
+.feedModes { display: flex; gap: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--sb-border); }
+.feedModes button { padding: 12px 2px; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--sb-muted); font-weight: 600; }
+.feedModes button[aria-pressed="true"] { border-bottom-color: var(--sb-text); color: var(--sb-text); }

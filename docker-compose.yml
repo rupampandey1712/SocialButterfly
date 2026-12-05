@@ -1,4 +1,56 @@
 services:
+  nginx:
+    image: ${SOCIALMEDIA_NGINX_IMAGE:-socialmediaweb-nginx:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: nginx
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    volumes:
+      - ./storage/https:/https:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8443:8443"
+    networks:
+      edge:
+        ipv4_address: ${EDGE_PROXY_IP:-172.30.250.2}
+    depends_on:
+      - app
+
+  chroma:
+    image: chromadb/chroma:1.3.5
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CHROMA_PORT:-8001}:8000"
+    volumes:
+      - chroma-data:/data
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6380}:6379"
+
+  smtp4dev:
+    image: rnwood/smtp4dev:v3
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SMTP4DEV_HTTP_PORT:-5080}:80"
+      - "127.0.0.1:${SMTP4DEV_SMTP_PORT:-2525}:25"
+    environment:
+      ServerOptions__HostName: smtp4dev
+      ServerOptions__Urls: http://*:80
+    volumes:
+      - smtp4dev-data:/smtp4dev
+
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     restart: unless-stopped
@@ -7,7 +59,7 @@ services:
       MSSQL_PID: Developer
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Change_this_password_123!}
     ports:
-      - "1433:1433"
+      - "127.0.0.1:1433:1433"
     volumes:
       - sqlserver-data:/var/opt/mssql
 
@@ -16,9 +68,9 @@ services:
     restart: unless-stopped
     command: azurite -L --loose --skipApiVersionCheck --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --location /data
     ports:
-      - "10000:10000"
-      - "10001:10001"
-      - "10002:10002"
+      - "127.0.0.1:10000:10000"
+      - "127.0.0.1:10001:10001"
+      - "127.0.0.1:10002:10002"
     volumes:
       # Blob/queue/table data lives inside the project folder (git-ignored), not in a Docker volume.
       - ./storage/azurite:/data
@@ -33,6 +85,17 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Change_this_password_123!}
+    # Removes orphaned emulator database files that otherwise crash-loop the emulator with
+    # "Cannot create file ...SbMessageContainerDatabase00001.mdf because it already exists".
+    command: ["/bin/bash", "/servicebus/sql-with-cleanup.sh"]
+    volumes:
+      - ./infra/servicebus/sql-with-cleanup.sh:/servicebus/sql-with-cleanup.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
 
   servicebus:
     image: mcr.microsoft.com/azure-messaging/servicebus-emulator:latest
@@ -44,12 +107,13 @@ services:
       EMULATOR_HTTP_PORT: 5300
       SQL_WAIT_INTERVAL: 5
     ports:
-      - "5672:5672"
-      - "5300:5300"
+      - "127.0.0.1:${SERVICEBUS_AMQP_PORT:-5672}:5672"
+      - "127.0.0.1:${SERVICEBUS_HTTP_PORT:-5300}:5300"
     volumes:
       - ./infra/servicebus/config.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro
     depends_on:
-      - servicebus-sql
+      servicebus-sql:
+        condition: service_healthy
 
   app:
     image: ${SOCIALMEDIA_IMAGE:-ramp1712/socialmediaweb:latest}
@@ -58,26 +122,86 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: ${APP_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_HTTPS_PORT: 8443
+      Security__TrustedProxies__0: ${EDGE_PROXY_IP:-172.30.250.2}
+      AllowedHosts: ${APP_ALLOWED_HOSTS:-localhost;127.0.0.1}
+      Security__AllowedOrigins__0: https://localhost:8443
+      Security__AllowedOrigins__1: https://127.0.0.1:8443
+      Security__AllowedOrigins__2: https://localhost:5173
+      Giphy__ApiKey: ${GIPHY_API_KEY:-}
+      Chroma__BaseUrl: http://chroma:8000
+      Redis__ConnectionString: redis:6379,abortConnect=false,connectTimeout=1500,syncTimeout=1500,asyncTimeout=1500
+      # Shared SignalR + sign-in abuse state, so `docker compose up --scale app=N` behaves like production.
+      SignalR__RedisBackplane: "true"
+      # Social sign-in: each provider turns on when its values are set in .env (docs/SOCIAL_LOGIN.md).
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      Authentication__GitHub__ClientId: ${GITHUB_OAUTH_CLIENT_ID:-}
+      Authentication__GitHub__ClientSecret: ${GITHUB_OAUTH_CLIENT_SECRET:-}
+      Authentication__Facebook__AppId: ${FACEBOOK_APP_ID:-}
+      Authentication__Facebook__AppSecret: ${FACEBOOK_APP_SECRET:-}
+      Authentication__Apple__ClientId: ${APPLE_CLIENT_ID:-}
+      Authentication__Apple__TeamId: ${APPLE_TEAM_ID:-}
+      Authentication__Apple__KeyId: ${APPLE_KEY_ID:-}
+      Authentication__Apple__PrivateKey: ${APPLE_PRIVATE_KEY:-}
+      # Encrypts authenticator-app secrets; derived from JWT_SECRET when empty.
+      Security__MfaKey: ${MFA_KEY:-}
+      Embeddings__BaseUrl: ${EMBEDDING_BASE_URL:-https://integrate.api.nvidia.com/v1}
+      Embeddings__Model: ${EMBEDDING_MODEL:-nvidia/nemotron-3.5-embed-1b}
+      Embeddings__Dimensions: ${EMBEDDING_DIMENSIONS:-2048}
+      Embeddings__ApiKey: ${EMBEDDING_API_KEY:-${GENAI_API_KEY:-${NVIDIA_API_KEY:-}}}
+      Verification__ExposeDevCodes: "false"
+      Smtp__Host: smtp4dev
+      Smtp__Port: 25
+      Smtp__UseStartTls: "false"
+      Smtp__FromAddress: no-reply@socialbutterfly.test
       ConnectionStrings__Con: Server=sqlserver,1433;Database=SocialMedia;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Change_this_password_123!};TrustServerCertificate=True;Encrypt=False;
       ConnectionStrings__blobs: UseDevelopmentStorage=true;DevelopmentStorageProxyUri=http://azurite
       ConnectionStrings__servicebus: Endpoint=sb://servicebus;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;
-      Blob__PublicBaseUrl: ${BLOB_PUBLIC_BASE_URL:-http://localhost:10000}
+      Blob__PublicBaseUrl: /api/PublicMedia
       Database__ApplyMigrations: "true"
+      Privacy__BusinessName: ${PRIVACY_BUSINESS_NAME:-}
+      Privacy__BusinessAddress: ${PRIVACY_BUSINESS_ADDRESS:-}
+      Privacy__SupportEmail: ${PRIVACY_SUPPORT_EMAIL:-}
+      Privacy__PrivacyEmail: ${PRIVACY_EMAIL:-}
+      Privacy__GrievanceOfficer: ${PRIVACY_GRIEVANCE_OFFICER:-}
+      Privacy__GuardianVerificationEnabled: ${GUARDIAN_VERIFICATION_ENABLED:-false}
+      Privacy__GuardianVerificationProcedure: ${GUARDIAN_VERIFICATION_PROCEDURE:-}
       JWT__ValidAudience: ${JWT_VALID_AUDIENCE:-http://localhost:3000}
       JWT__ValidIssuer: ${JWT_VALID_ISSUER:-http://localhost:5152}
       JWT__Secret: ${JWT_SECRET:-JWTRefreshTokenHIGHsecuredPasswordVVVp1OH7Xzyr}
       JWT__TokenValidityInMinutes: ${JWT_TOKEN_VALIDITY_IN_MINUTES:-60}
       JWT__RefreshTokenValidityInDays: ${JWT_REFRESH_TOKEN_VALIDITY_IN_DAYS:-7}
-      GenAI__GrpcAddress: ${GENAI_GRPC_ADDRESS:-http://genai:50051}
+      GenAI__BaseUrl: ${GENAI_BASE_URL:-${NIM_BASE_URL:-https://integrate.api.nvidia.com/v1}}
+      GenAI__ApiKey: ${GENAI_API_KEY:-${NVIDIA_API_KEY:-}}
+      GenAI__Model: ${GENAI_MODEL:-${NIM_MODEL:-}}
+      GenAI__TimeoutSeconds: ${GENAI_TIMEOUT_SECONDS:-90}
+      GenAI__DisableThinking: ${GENAI_DISABLE_THINKING:-false}
+      GenAI__Safety__Model: ${GENAI_SAFETY_MODEL:-}
+      GenAI__Safety__Required: ${GENAI_SAFETY_REQUIRED:-false}
+      GenAI__Quota__DailyCallsPerUser: ${GENAI_DAILY_CALLS_PER_USER:-100}
+      GenAI__Quota__DailyCallsTotal: ${GENAI_DAILY_CALLS_TOTAL:-0}
       # Admin accounts are provisioned here, never via public sign-up.
       Admin__Email: ${ADMIN_EMAIL:-}
       Admin__Password: ${ADMIN_PASSWORD:-}
       Comfy__BaseUrl: ${COMFY_BASE_URL:-http://host.docker.internal:8188}
-    ports:
-      - "8080:8080"
+      # Image studio backend: ComfyUI (local GPU) or Nim (NVIDIA hosted API, no model weights stored).
+      ImageGeneration__Provider: ${IMAGE_PROVIDER:-ComfyUI}
+      ImageGeneration__Nim__Model: ${NIM_IMAGE_MODEL:-black-forest-labs/flux.2-klein-4b}
+      ImageGeneration__Nim__ApiKey: ${NIM_IMAGE_API_KEY:-${GENAI_API_KEY:-${NVIDIA_API_KEY:-}}}
+    expose:
+      - "8080"
+    networks:
+      default: {}
+      # No fixed address, so `--scale app=N` works. Replicas get addresses from EDGE_APP_RANGE,
+      # which excludes the proxy's trusted address.
+      edge: {}
     depends_on:
+      - smtp4dev
+      - chroma
+      - redis
       - sqlserver
       - azurite
       - servicebus
@@ -92,6 +216,12 @@ services:
     restart: unless-stopped
     environment:
       FUNCTIONS_WORKER_RUNTIME: dotnet-isolated
+      Smtp__Host: smtp4dev
+      Smtp__Port: 25
+      Smtp__UseStartTls: "false"
+      Smtp__FromAddress: no-reply@socialbutterfly.test
+      # Durable Task needs a callback hostname when running outside Azure.
+      WEBSITE_HOSTNAME: chat-functions:80
       AzureWebJobsStorage: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;QueueEndpoint=http://azurite:10001/devstoreaccount1;TableEndpoint=http://azurite:10002/devstoreaccount1;
       ConnectionStrings__Con: Server=sqlserver,1433;Database=SocialMedia;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Change_this_password_123!};TrustServerCertificate=True;Encrypt=False;
       ServiceBusConnection: Endpoint=sb://servicebus;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;
@@ -102,30 +232,30 @@ services:
       ImageGenerationQueueName: image-generation
       # ComfyUI runs on the Windows host (D:\ComfyUI-data\start-comfyui.bat).
       Comfy__BaseUrl: ${COMFY_BASE_URL:-http://host.docker.internal:8188}
-      # Show function logs (including locally "sent" verification codes) in `docker compose logs`.
+      # Image studio backend: ComfyUI (local GPU) or Nim (NVIDIA hosted API, no model weights stored).
+      ImageGeneration__Provider: ${IMAGE_PROVIDER:-ComfyUI}
+      ImageGeneration__Nim__Model: ${NIM_IMAGE_MODEL:-black-forest-labs/flux.2-klein-4b}
+      ImageGeneration__Nim__ApiKey: ${NIM_IMAGE_API_KEY:-${GENAI_API_KEY:-${NVIDIA_API_KEY:-}}}
+      # Delivery status is logged; codes are delivered to the smtp4dev inbox.
       AzureFunctionsJobHost__logging__console__isEnabled: "true"
       DurableTaskHubName: chatdelivery
     depends_on:
+      - smtp4dev
       - sqlserver
       - azurite
       - servicebus
 
-  genai:
-    profiles:
-      - genai
-    build:
-      context: ./Backend/GenAI
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    environment:
-      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
-      NIM_BASE_URL: ${NIM_BASE_URL:-https://integrate.api.nvidia.com/v1}
-      NIM_MODEL: ${NIM_MODEL:-}
-      GENAI_GRPC_PORT: 50051
-    expose:
-      - "50051"
-
 volumes:
+  chroma-data:
+  smtp4dev-data:
   sqlserver-data:
   app-images:
   app-posts:
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:-172.30.250.0/29}
+          # Dynamic addresses (API replicas) only come from here: .4-.6, never the proxy's .2.
+          ip_range: ${EDGE_APP_RANGE:-172.30.250.4/30}

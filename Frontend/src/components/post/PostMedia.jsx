@@ -10,7 +10,7 @@ import { getMediaType } from "../../utils/media";
 /**
  * A post's media: photo, video (autoplay in view, tap to pause) or song (music
  * player). Photos and videos can carry a soundtrack. Double-tap likes, with
- * Instagram's heart burst.
+ * Double-tap heart burst.
  */
 export default function PostMedia({ post, onDoubleTap, className = "" }) {
   const [burstKey, setBurstKey] = useState(0);
@@ -47,7 +47,7 @@ export default function PostMedia({ post, onDoubleTap, className = "" }) {
           {!isLoaded && <div className="postMediaPlaceholder skeleton" />}
           <img
             src={src}
-            alt=""
+            alt={post.altText || post.description || "Photo shared by a member; no description was provided"}
             className={`postMediaContent ${isLoaded ? "isLoaded" : ""}`}
             onLoad={() => setIsLoaded(true)}
             onError={() => setIsLoaded(true)}

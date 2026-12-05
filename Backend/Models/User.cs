@@ -15,7 +15,17 @@ namespace SocialMediaWeb.Models
         public string? Email { get; set; }
 
         [DataType(DataType.Password)]
+        [System.Text.Json.Serialization.JsonIgnore]
         public string? PasswordHash { get; set; }
+
+        [System.Text.Json.Serialization.JsonIgnore]
+        public int SessionVersion { get; set; }
+
+        [MaxLength(20)] public string? AcceptedPolicyVersion { get; set; }
+        public DateTime? TermsAcceptedAt { get; set; }
+        public DateTime? PrivacyAcknowledgedAt { get; set; }
+        public Guid? GuardianConsentId { get; set; }
+        public GuardianConsent? GuardianConsent { get; set; }
 
         public bool IsDeleted { get; set; } = false;
 
@@ -35,6 +45,9 @@ namespace SocialMediaWeb.Models
 
         public bool EmailConfirmed { get; set; }
 
+        // New accounts must prove email ownership. Existing members retain their access.
+        public bool EmailConfirmationRequired { get; set; }
+
         public bool PhoneConfirmed { get; set; }
 
         /// <summary>"light", "dark" or "system".</summary>
@@ -46,6 +59,28 @@ namespace SocialMediaWeb.Models
         public bool MuteCommentNotifications { get; set; }
         public bool MuteFollowNotifications { get; set; }
         public bool MuteNewPostNotifications { get; set; }
+
+        /// <summary>Private accounts show posts, stories and connection lists only to accepted friends.</summary>
+        public bool IsPrivate { get; set; }
+
+        /// <summary>Set by a moderator. Suspended accounts cannot sign in and their content is hidden.</summary>
+        public DateTime? SuspendedAt { get; set; }
+        [MaxLength(500)] public string? SuspensionReason { get; set; }
+
+        /// <summary>Authenticator-app (TOTP) secret, encrypted at rest. Set during setup, used once MFA is enabled.</summary>
+        [MaxLength(200)]
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string? TotpSecretProtected { get; set; }
+
+        /// <summary>Every sign-in method (password, one-time code, reset, social) then also needs a second factor.</summary>
+        public bool MfaEnabled { get; set; }
+        public DateTime? MfaEnabledAt { get; set; }
+
+        /// <summary>The last accepted TOTP time step, so a code can't be replayed within its 30-second window.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public long? TotpLastUsedStep { get; set; }
+
+        public virtual ICollection<ExternalLogin> ExternalLogins { get; set; } = new List<ExternalLogin>();
 
         public virtual ICollection<Friend> Senders { get; set; } = new List<Friend>();
 

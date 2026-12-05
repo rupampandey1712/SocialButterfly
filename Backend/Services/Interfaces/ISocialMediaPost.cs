@@ -9,11 +9,12 @@ namespace SocialMediaWeb.Services.Interfaces
 
 /*        Task<List<SocialMediaPost>> GetAllPostsAsync();*/
 
-        Task<List<SocialMediaPost>> AllPost();
 
-        Task<List<SocialMediaPost>> GetUserpost(int id);
+
+
 
         Task<List<PostFeedDto>> GetFeedAsync(int? viewerId, int skip, int take);
+        Task<List<PostFeedDto>> GetRecommendedAsync(int viewerId, int skip, int take);
 
         Task<List<PostFeedDto>> GetUserPostsAsync(int userId, int? viewerId);
 

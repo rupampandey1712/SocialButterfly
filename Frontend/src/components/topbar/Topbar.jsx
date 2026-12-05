@@ -29,6 +29,8 @@ import axios from "axios";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import AppLogo from "../logo/AppLogo";
 import CreatePostModal from "../createPost/CreatePostModal";
+import KeyboardControls from "../keyboard/KeyboardControls";
+import { useChatInbox } from "../chat/ChatInboxProvider";
 import StoryComposer from "../stories/StoryComposer";
 import AnimatedModal from "../modal/AnimatedModal";
 import { applyTheme } from "../../utils/theme";
@@ -300,6 +302,7 @@ function NotificationsPanel({ currentUserId, requestCount, onNavigate, onRead })
 }
 
 export default function Topbar() {
+  const { unreadCount: messageCount } = useChatInbox();
   const location = useLocation();
   const navigate = useNavigate();
   const user = getCurrentUser();
@@ -348,7 +351,9 @@ export default function Topbar() {
       setPanel(null);
       setShowMore(false);
     };
-    const onKeyDown = (event) => event.key === "Escape" && setPanel(null);
+    const onKeyDown = (event) => {
+      if (event.key === "Escape" && !document.querySelector('[role="dialog"]')) { setPanel(null); setShowMore(false); }
+    };
     document.addEventListener("mousedown", onMouseDown);
     document.addEventListener("keydown", onKeyDown);
     return () => {
@@ -387,7 +392,7 @@ export default function Topbar() {
       );
     }
     return (
-      <button type="button" className={`navItem ${isActive ? "isActive" : ""}`} onClick={onClick}>
+      <button type="button" aria-label={label} className={`navItem ${isActive ? "isActive" : ""}`} onClick={onClick}>
         {content(isActive)}
       </button>
     );
@@ -399,8 +404,9 @@ export default function Topbar() {
 
   return (
     <>
+      <KeyboardControls onCreate={() => { setPanel(null); setShowCreate("post"); }} onSearch={() => setPanel("search")} />
       <header className="mobileTopbar">
-        <Link to="/"><AppLogo compact /></Link>
+        <Link to="/" aria-label="SocialButterfly home"><AppLogo compact /></Link>
         <div className="mobileTopbarActions">
           <button type="button" className="igIconButton" onClick={() => togglePanel("notifications")} aria-label="Notifications">
             <span className="navIcon">
@@ -408,12 +414,12 @@ export default function Topbar() {
               {activityBadge > 0 && <span className="navDot" />}
             </span>
           </button>
-          <Link to="/chat" className="igIconButton" aria-label="Messages"><SendOutlined /></Link>
+          <Link to="/chat" className="igIconButton" aria-label={`Messages${messageCount ? `, ${messageCount} unread` : ""}`}><span className="navIcon"><SendOutlined />{messageCount > 0 && <span className="navBadge">{messageCount > 99 ? "99+" : messageCount}</span>}</span></Link>
         </div>
       </header>
 
       <nav className={`appNav ${panel ? "isCollapsed" : ""}`} aria-label="Main">
-        <Link to="/" className="navLogo">
+        <Link to="/" className="navLogo" aria-label="SocialButterfly home">
           <AppLogo compact />
         </Link>
 
@@ -425,7 +431,7 @@ export default function Topbar() {
           })}
           {navItem(<ExploreOutlined />, <ExploreFilled />, "Explore", { to: "/explore" })}
           {navItem(<AutoAwesomeRounded />, <AutoAwesomeRounded />, "AI Studio", { to: "/studio" })}
-          {navItem(<SendOutlined />, <Send />, "Messages", { to: "/chat" })}
+          {navItem(<SendOutlined />, <Send />, "Messages", { to: "/chat", badge: messageCount })}
           {navItem(<FavoriteBorder />, <Favorite />, "Notifications", {
             onClick: () => togglePanel("notifications"),
             isActive: panel === "notifications",
@@ -446,6 +452,7 @@ export default function Topbar() {
               <Link to="/settings" className="navMoreItem">
                 <SettingsOutlined /> Settings
               </Link>
+              <Link to="/legal/privacy" className="navMoreItem"><SettingsOutlined /> Privacy &amp; policies</Link>
               <button type="button" className="navMoreItem" onClick={toggleAppearance}>
                 {isDark ? <LightModeOutlined /> : <DarkModeOutlined />} Switch appearance
               </button>
@@ -469,6 +476,7 @@ export default function Topbar() {
         ref={panelRef}
         className={`navPanel ${panel ? "isOpen" : ""}`}
         aria-hidden={!panel}
+        inert={panel ? undefined : ""}
       >
         {panel === "search" && (
           <SearchPanel currentUserId={user.id} onNavigate={() => setPanel(null)} />

@@ -23,16 +23,22 @@ namespace SocialMediaWeb.Services.Classes
 
         public async Task<Comment> CreateCommentAsync(CreateCommentDto commentCreateDto)
         {
+            if (commentCreateDto.GifId != null && (!System.Text.RegularExpressions.Regex.IsMatch(commentCreateDto.GifId, "\\A[A-Za-z0-9]{1,64}\\z") || commentCreateDto.AttachmentId != null))
+                throw new ArgumentException("Choose one GIF or one attachment for your comment.");
             var userExists = await _dbContext.Users.AnyAsync(u => u.Id == commentCreateDto.UserId && !u.IsDeleted);
-            var postExists = await _dbContext.Posts.AnyAsync(p => p.Id == commentCreateDto.PostId);
+            // Commenting requires being able to see the post (private accounts, blocks, removals).
+            var postExists = await Audience.CanSeePostAsync(_dbContext, commentCreateDto.PostId, commentCreateDto.UserId);
             if (!userExists || !postExists)
             {
                 throw new ArgumentException("A valid user and post are required to create a comment.");
             }
+            await AttachmentService.ValidateOwnershipAsync(_dbContext, commentCreateDto.UserId, commentCreateDto.AttachmentId);
 
             var comment = new Comment
             {
                 Text = commentCreateDto.Text,
+                AttachmentId = commentCreateDto.AttachmentId,
+                GifId = commentCreateDto.GifId,
                 UserId = commentCreateDto.UserId,
                 PostId = commentCreateDto.PostId,
                 CreatedAt = DateTime.UtcNow
@@ -49,26 +55,24 @@ namespace SocialMediaWeb.Services.Classes
             return comment;
         }
 
-        public async Task<List<Comment>> GetCommentAsync(int postId)
-        {
-            return await _dbContext.Comments
-                .Include(c => c.User)
-                .Where(c => c.PostId == postId)
-                .ToListAsync();
-        }
 
-        public async Task<List<CommentResponseDto>> GetPostCommentsAsync(int postId)
+        public async Task<List<CommentResponseDto>> GetPostCommentsAsync(int postId, int? viewerId)
         {
             var comments = await _dbContext.Comments
                 .AsNoTracking()
                 .Where(c => c.PostId == postId)
+                .VisibleTo(_dbContext, viewerId)
                 .OrderBy(c => c.CreatedAt)
                 .Select(c => new CommentResponseDto
                 {
                     Id = c.Id,
                     PostId = c.PostId,
                     Text = c.Text,
+                    GifId = c.GifId,
+                    Attachment = c.Attachment == null ? null : new AttachmentDto { Id = c.Attachment.Id, Type = c.Attachment.Type,
+                        Name = c.Attachment.Name, ContentType = c.Attachment.ContentType, Size = c.Attachment.Size },
                     CreatedAt = c.CreatedAt,
+                    IsHidden = c.HiddenAt != null,
                     User = c.User == null ? null : new PostAuthorDto
                     {
                         Id = c.User.Id,
@@ -88,9 +92,9 @@ namespace SocialMediaWeb.Services.Classes
 
         public async Task<CommentResponseDto> AddCommentAsync(CreateCommentDto commentCreateDto)
         {
-            if (string.IsNullOrWhiteSpace(commentCreateDto.Text))
+            if ((string.IsNullOrWhiteSpace(commentCreateDto.Text) && commentCreateDto.AttachmentId == null && commentCreateDto.GifId == null) || commentCreateDto.Text?.Length > 500)
             {
-                throw new ArgumentException("Comment text is required.");
+                throw new ArgumentException("Add comment text or an attachment (up to 500 characters).");
             }
 
             var comment = await CreateCommentAsync(commentCreateDto);
@@ -105,9 +109,12 @@ namespace SocialMediaWeb.Services.Classes
                 Id = comment.Id,
                 PostId = comment.PostId,
                 Text = comment.Text,
+                GifId = comment.GifId,
                 CreatedAt = comment.CreatedAt,
                 User = author
             };
+            if (comment.AttachmentId is Guid attachmentId)
+                response.Attachment = AttachmentService.ToDto(await _dbContext.MediaAttachments.SingleAsync(a => a.Id == attachmentId));
             ResolveAuthorImage(response);
             return response;
         }
@@ -120,9 +127,5 @@ namespace SocialMediaWeb.Services.Classes
             }
         }
 
-        public async Task<List<Comment>> GetCommentsAsync()
-        {
-            return await _dbContext.Comments.ToListAsync();
-        }
     }
 }

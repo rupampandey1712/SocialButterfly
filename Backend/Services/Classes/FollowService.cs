@@ -29,8 +29,8 @@ namespace SocialMediaWeb.Services.Classes
                 throw new ArgumentException("You can't follow yourself.");
             }
 
-            var activeUsers = await _context.Users.CountAsync(u => (u.Id == followerId || u.Id == targetId) && !u.IsDeleted);
-            if (activeUsers != 2)
+            var activeUsers = await _context.Users.CountAsync(u => (u.Id == followerId || u.Id == targetId) && !u.IsDeleted && u.SuspendedAt == null);
+            if (activeUsers != 2 || await Audience.IsBlockedAsync(_context, followerId, targetId))
             {
                 throw new KeyNotFoundException("User cannot be found");
             }
@@ -68,22 +68,25 @@ namespace SocialMediaWeb.Services.Classes
             };
         }
 
-        public Task<List<UserListItemDto>> GetFollowersAsync(int userId, int? viewerId)
+        public async Task<List<UserListItemDto>> GetFollowersAsync(int userId, int? viewerId)
         {
+            // A private account's connections are visible to friends only.
+            if (!await Audience.CanSeeContentOfAsync(_context, userId, viewerId)) return [];
             var users = _context.Follows
                 .Where(f => f.FollowingId == userId)
                 .OrderByDescending(f => f.CreatedAt)
                 .Select(f => f.Follower!);
-            return ToListItemsAsync(users, viewerId);
+            return await ToListItemsAsync(users, viewerId);
         }
 
-        public Task<List<UserListItemDto>> GetFollowingAsync(int userId, int? viewerId)
+        public async Task<List<UserListItemDto>> GetFollowingAsync(int userId, int? viewerId)
         {
+            if (!await Audience.CanSeeContentOfAsync(_context, userId, viewerId)) return [];
             var users = _context.Follows
                 .Where(f => f.FollowerId == userId)
                 .OrderByDescending(f => f.CreatedAt)
                 .Select(f => f.Following!);
-            return ToListItemsAsync(users, viewerId);
+            return await ToListItemsAsync(users, viewerId);
         }
 
         public Task<List<UserListItemDto>> GetPeopleAsync(int? viewerId, string? query, int take)
@@ -108,8 +111,10 @@ namespace SocialMediaWeb.Services.Classes
 
         public async Task<List<UserListItemDto>> GetSuggestionsAsync(int viewerId, int take)
         {
+            if (await _context.Users.AnyAsync(u => u.Id == viewerId && u.Dob != default && u.Dob > DateTime.UtcNow.Date.AddYears(-18)))
+                return []; // No behavioural or network-based recommendation profiling of minors.
             var users = _context.Users
-                .Where(u => u.Id != viewerId && u.Role != "Admin" &&
+                .Where(u => !u.IsDeleted && u.Id != viewerId && u.Role != "Admin" &&
                             !_context.Follows.Any(f => f.FollowerId == viewerId && f.FollowingId == u.Id))
                 // People who follow you or are followed by people you follow come first.
                 .OrderByDescending(u => _context.Follows.Count(f => f.FollowerId == u.Id && f.FollowingId == viewerId) * 3 +
@@ -118,13 +123,23 @@ namespace SocialMediaWeb.Services.Classes
                 .ThenByDescending(u => _context.Follows.Count(f => f.FollowingId == u.Id))
                 .ThenByDescending(u => u.Id)
                 .Take(Math.Clamp(take, 1, 30));
-            return await ToListItemsAsync(users, viewerId);
+            var items = await ToListItemsAsync(users, viewerId);
+            var ids = items.Select(item => item.Id).ToList();
+            var mutuals = await _context.Follows.Where(f => ids.Contains(f.FollowingId) && f.Follower != null && !f.Follower.IsDeleted &&
+                _context.Follows.Any(mine => mine.FollowerId == viewerId && mine.FollowingId == f.FollowerId))
+                .GroupBy(f => f.FollowingId).Select(group => new { Id = group.Key, Count = group.Count() }).ToDictionaryAsync(row => row.Id, row => row.Count);
+            foreach (var item in items)
+            {
+                item.MutualCount = mutuals.GetValueOrDefault(item.Id);
+                item.RecommendationReason = item.FollowsYou ? "Follows you" : item.MutualCount > 0 ? $"Followed by {item.MutualCount} people you follow" : "Popular in the community";
+            }
+            return items;
         }
 
         private async Task<List<UserListItemDto>> ToListItemsAsync(IQueryable<User> users, int? viewerId)
         {
             var items = await users
-                .Where(u => !u.IsDeleted)
+                .VisibleTo(_context, viewerId) // excludes deleted, suspended and blocked members
                 .Select(u => new UserListItemDto
                 {
                     Id = u.Id,

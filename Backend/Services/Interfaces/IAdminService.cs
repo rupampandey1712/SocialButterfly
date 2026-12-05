@@ -7,7 +7,5 @@ namespace SocialMediaWeb.Services.Interfaces
         Task<List<PostScheduleDto>> GetPostByDate();
 
         Task<IEnumerable<UserScheduleDto>> GetUserDetail();
-
-        Task UpdateIsUserDelete(int id, UpdateUserFlag flag);
     }
 }

@@ -22,6 +22,7 @@ namespace SocialMediaWeb.Controllers
         }
 
         [HttpPost]
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("uploads")]
         public async Task<ActionResult<SocialMediaPost>> CreatePost([FromForm] PostCreateDto postCreateDto)
         {
             if (!ModelState.IsValid)
@@ -42,18 +43,6 @@ namespace SocialMediaWeb.Controllers
             }
         }
 
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Comment>>> GetComments()
-        {
-            var comments = await _comment.GetCommentsAsync();
-
-            if (comments == null || !comments.Any())
-            {
-                return NoContent();
-            }
-
-            return Ok(comments);
-        }
 
        /* [HttpGet("GetAllPosts")]
         public async Task<ActionResult<Comment>> GetComment()
@@ -69,6 +58,7 @@ namespace SocialMediaWeb.Controllers
         }*/
 
         [HttpPost("Comments")]
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("writes")]
         public async Task<ActionResult<Comment>> CreateComment(CreateCommentDto commentCreateDto)
         {
             if (!ModelState.IsValid)
@@ -103,6 +93,10 @@ namespace SocialMediaWeb.Controllers
             var posts = await _post.GetFeedAsync(User.GetUserId(), skip, take);
             return Ok(posts);
         }
+
+        [HttpGet("recommended")]
+        public async Task<ActionResult<IEnumerable<PostFeedDto>>> Recommended([FromQuery] int skip = 0, [FromQuery] int take = 10)
+            => Ok(await _post.GetRecommendedAsync(User.RequireUserId(), skip, take));
 
         [HttpGet("user/{userId:int}")]
         public async Task<ActionResult<IEnumerable<PostFeedDto>>> PostsByUser(int userId)

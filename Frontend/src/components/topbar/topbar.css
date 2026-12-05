@@ -8,11 +8,11 @@
   z-index: 1100;
   display: flex;
   flex-direction: column;
-  width: var(--ig-nav-width);
+  width: var(--sb-nav-width);
   padding: 8px 12px 20px;
-  border-right: 1px solid var(--ig-border);
-  background: var(--ig-surface);
-  transition: width 300ms var(--ig-ease);
+  border-right: 1px solid var(--sb-border);
+  background: var(--sb-surface);
+  transition: width 300ms var(--sb-ease);
 }
 
 .navLogo {
@@ -42,7 +42,7 @@
   border: 0;
   border-radius: 8px;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 16px;
   text-align: left;
   cursor: pointer;
@@ -50,11 +50,11 @@
 }
 
 .navItem:hover {
-  background: var(--ig-surface-hover);
+  background: var(--sb-surface-hover);
 }
 
 .navItem .navIcon {
-  transition: transform 200ms var(--ig-ease-spring);
+  transition: transform 200ms var(--sb-ease-spring);
 }
 
 .navItem:hover .navIcon {
@@ -93,7 +93,7 @@
 }
 
 .navProfileImg.isActive {
-  border-color: var(--ig-text);
+  border-color: var(--sb-text);
 }
 
 .navBadge {
@@ -103,15 +103,15 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border: 2px solid var(--ig-surface);
+  border: 2px solid var(--sb-surface);
   border-radius: 9px;
-  background: var(--ig-red);
+  background: var(--sb-red);
   color: #fff;
   font-size: 10px;
   font-weight: 700;
   line-height: 14px;
   text-align: center;
-  animation: badgePop 420ms var(--ig-ease-spring);
+  animation: badgePop 420ms var(--sb-ease-spring);
 }
 
 .navDot {
@@ -121,8 +121,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ig-red);
-  animation: badgePop 420ms var(--ig-ease-spring);
+  background: var(--sb-red);
+  animation: badgePop 420ms var(--sb-ease-spring);
 }
 
 @keyframes badgePop {
@@ -132,7 +132,7 @@
 
 /* Collapsed rail: when a panel is open or the window is narrow. */
 .appNav.isCollapsed {
-  width: var(--ig-nav-collapsed);
+  width: var(--sb-nav-collapsed);
 }
 
 .appNav.isCollapsed .navLabel,
@@ -152,10 +152,10 @@
   width: 240px;
   padding: 8px;
   border-radius: 16px;
-  background: var(--ig-surface);
-  box-shadow: var(--ig-shadow-lg);
+  background: var(--sb-surface);
+  box-shadow: var(--sb-shadow-lg);
   transform-origin: bottom left;
-  animation: menuIn 220ms var(--ig-ease-spring) both;
+  animation: menuIn 220ms var(--sb-ease-spring) both;
 }
 
 @keyframes menuIn {
@@ -172,7 +172,7 @@
   border: 0;
   border-radius: 8px;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 14px;
   text-align: left;
   cursor: pointer;
@@ -180,14 +180,14 @@
 }
 
 .navMoreItem:hover {
-  background: var(--ig-surface-hover);
+  background: var(--sb-surface-hover);
 }
 
 .navMoreCount {
   margin-left: auto;
   padding: 1px 8px;
   border-radius: 10px;
-  background: var(--ig-red);
+  background: var(--sb-red);
   color: #fff;
   font-size: 12px;
   font-weight: 700;
@@ -199,26 +199,26 @@
   position: fixed;
   top: 0;
   bottom: 0;
-  left: var(--ig-nav-collapsed);
+  left: var(--sb-nav-collapsed);
   z-index: 1090;
   display: flex;
   flex-direction: column;
   width: 397px;
-  border-right: 1px solid var(--ig-border);
+  border-right: 1px solid var(--sb-border);
   border-radius: 0 16px 16px 0;
-  background: var(--ig-surface);
+  background: var(--sb-surface);
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
   opacity: 0;
   visibility: hidden;
   transform: translateX(-110%);
-  transition: transform 340ms var(--ig-ease), opacity 240ms ease, visibility 0s linear 340ms;
+  transition: transform 340ms var(--sb-ease), opacity 240ms ease, visibility 0s linear 340ms;
 }
 
 .navPanel.isOpen {
   opacity: 1;
   visibility: visible;
   transform: none;
-  transition: transform 340ms var(--ig-ease), opacity 200ms ease;
+  transition: transform 340ms var(--sb-ease), opacity 200ms ease;
 }
 
 .navPanelTitle {
@@ -236,7 +236,7 @@
 
 .navPanelHint {
   padding: 24px 12px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
   text-align: center;
 }
@@ -259,7 +259,7 @@
   width: 62px;
   height: 62px;
   padding: 12px;
-  border: 2px solid var(--ig-text);
+  border: 2px solid var(--sb-text);
   border-radius: 50%;
 }
 
@@ -270,7 +270,7 @@
 }
 
 .navPanelEmpty p {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
 }
 
@@ -281,11 +281,11 @@
   margin: 0 16px 20px;
   padding: 0 12px;
   border-radius: 8px;
-  background: var(--ig-elevated);
+  background: var(--sb-elevated);
 }
 
 .navSearchIcon {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 20px !important;
 }
 
@@ -318,14 +318,14 @@
   gap: 12px;
   padding: 8px 12px;
   border-radius: 8px;
-  color: var(--ig-text);
+  color: var(--sb-text);
   transition: background 150ms ease;
 }
 
 .navUserRow:hover,
 .navNotification:hover,
 .navRequestsRow:hover {
-  background: var(--ig-surface-hover);
+  background: var(--sb-surface-hover);
 }
 
 .navUserLink {
@@ -350,7 +350,7 @@
 
 .navUserText span {
   overflow: hidden;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -367,7 +367,7 @@
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 13px;
   font-weight: 600;
 }
@@ -385,11 +385,11 @@
 }
 
 .navNotification time {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
 }
 
 .navNotification.isUnread {
-  background: var(--ig-unread);
+  background: var(--sb-unread);
 }
 
 .navNotificationThumb {
@@ -410,7 +410,7 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 50%;
 }
 
@@ -418,7 +418,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ig-blue);
+  background: var(--sb-blue);
 }
 
 /* ---------- Mobile top bar + bottom tab bar ---------- */
@@ -429,7 +429,7 @@
 }
 
 @media (max-width: 1263px) {
-  .appNav { width: var(--ig-nav-collapsed); }
+  .appNav { width: var(--sb-nav-collapsed); }
   .appNav .navLabel,
   .appNav .appLogoText { opacity: 0; pointer-events: none; }
 }
@@ -448,8 +448,8 @@
     justify-content: space-between;
     height: 60px;
     padding: 0 8px 0 16px;
-    border-bottom: 1px solid var(--ig-border);
-    background: var(--ig-surface);
+    border-bottom: 1px solid var(--sb-border);
+    background: var(--sb-surface);
   }
 
   .mobileTopbar .appLogoMark { width: 2.2rem; height: 2.2rem; }
@@ -469,8 +469,8 @@
     display: flex;
     justify-content: space-around;
     height: 56px;
-    border-top: 1px solid var(--ig-border);
-    background: var(--ig-surface);
+    border-top: 1px solid var(--sb-border);
+    background: var(--sb-surface);
   }
 
   .mobileTab {
@@ -480,7 +480,7 @@
     justify-content: center;
     border: 0;
     background: none;
-    color: var(--ig-text);
+    color: var(--sb-text);
     transition: transform 140ms ease;
   }
 
@@ -510,7 +510,7 @@
 .createChooser h2 {
   margin: 0 -12px 8px;
   padding: 12px;
-  border-bottom: 1px solid var(--ig-border-soft);
+  border-bottom: 1px solid var(--sb-border-soft);
   font-size: 16px;
   font-weight: 600;
   text-align: center;
@@ -524,14 +524,14 @@
   border: 0;
   border-radius: 12px;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   text-align: left;
   cursor: pointer;
-  transition: background 160ms ease, transform 200ms var(--ig-ease-spring);
+  transition: background 160ms ease, transform 200ms var(--sb-ease-spring);
 }
 
 .createChoice:hover {
-  background: var(--ig-surface-hover);
+  background: var(--sb-surface-hover);
   transform: translateX(4px);
 }
 
@@ -542,7 +542,7 @@
 }
 
 .createChoice small {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 13px;
 }
 
@@ -550,11 +550,11 @@
   display: flex;
   padding: 12px;
   border-radius: 14px;
-  background: var(--ig-elevated);
+  background: var(--sb-elevated);
 }
 
 .createChoiceIcon.isStory {
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   color: #fff;
 }
 
@@ -563,6 +563,6 @@
 }
 
 .createChoiceIcon.isAi {
-  background: linear-gradient(135deg, #4f5bd5, #962fbf);
+  background: linear-gradient(135deg, #0b4f6c, #0e6e7e);
   color: #fff;
 }

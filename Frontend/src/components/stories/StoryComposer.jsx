@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AddPhotoAlternateOutlined, CheckRounded, TextFieldsRounded } from "@mui/icons-material";
 import AnimatedModal from "../modal/AnimatedModal";
-import MusicPicker from "../media/MusicPicker";
+import EmojiPicker from "../emoji/EmojiPicker";
+import MusicPicker, { isAudioFile } from "../media/MusicPicker";
+import MusicPlayer from "../media/MusicPlayer";
 import PostSoundtrack from "../media/PostSoundtrack";
 import { showToast } from "../toast/Toaster";
 import { createStory } from "../../utils/stories";
@@ -24,6 +26,7 @@ export default function StoryComposer({ onClose }) {
   const [music, setMusic] = useState(null);
   const [musicPreview, setMusicPreview] = useState(null);
   const inputRef = useRef(null);
+  const captionRef = useRef(null);
 
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
 
@@ -39,8 +42,8 @@ export default function StoryComposer({ onClose }) {
 
   const choose = (selected) => {
     if (!selected) return;
-    if (!selected.type.startsWith("image/") && !selected.type.startsWith("video/")) {
-      showToast("Stories can be photos or videos");
+    if (!selected.type.startsWith("image/") && !selected.type.startsWith("video/") && !isAudioFile(selected)) {
+      showToast("Choose an image, GIF, video, or audio file");
       return;
     }
     if (selected.size > maxBytes) {
@@ -48,6 +51,7 @@ export default function StoryComposer({ onClose }) {
       return;
     }
     setFile(selected);
+    if (isAudioFile(selected)) setMusic(null);
     setPreview(URL.createObjectURL(selected));
   };
 
@@ -65,6 +69,7 @@ export default function StoryComposer({ onClose }) {
   };
 
   const isVideo = file?.type.startsWith("video/");
+  const isAudio = isAudioFile(file);
   const percent = Math.round((progress ?? 0) * 100);
 
   return (
@@ -83,17 +88,17 @@ export default function StoryComposer({ onClose }) {
               onDrop={(e) => { e.preventDefault(); setIsDragging(false); choose(e.dataTransfer.files?.[0]); }}
             >
               <span className="storyComposerIcon"><AddPhotoAlternateOutlined /></span>
-              <p>Drag a photo or video here</p>
+              <p>Drag an image, GIF, video, or audio file here</p>
               <span className="storyComposerHint">Stories disappear after 24 hours.</span>
               <button type="button" className="igButton" onClick={() => inputRef.current?.click()}>
                 Select from computer
               </button>
-              <input ref={inputRef} type="file" accept="image/*,video/*" hidden onChange={(e) => choose(e.target.files?.[0])} />
+              <input ref={inputRef} type="file" accept="image/*,video/*,audio/*" hidden onChange={(e) => choose(e.target.files?.[0])} />
             </div>
           ) : (
             <div className="storyComposerBody">
               <div className="storyComposerPreview">
-                {isVideo ? (
+                {isAudio ? <MusicPlayer src={preview} title={file.name} artist={user.name} cover={user.image} contained /> : isVideo ? (
                   <video src={preview} autoPlay muted loop playsInline />
                 ) : (
                   <img src={preview} alt="Story preview" />
@@ -111,6 +116,7 @@ export default function StoryComposer({ onClose }) {
 
                 {(showCaption || caption) && (
                   <input
+                    ref={captionRef}
                     className="storyComposerCaption"
                     value={caption}
                     autoFocus
@@ -141,7 +147,8 @@ export default function StoryComposer({ onClose }) {
 
               {progress === null && (
                 <div className="storyComposerMusic">
-                  <MusicPicker value={music} onChange={setMusic} compact />
+                  <EmojiPicker value={caption} onChange={(next) => { setShowCaption(true); setCaption(next); }} inputRef={captionRef} maxLength={200} />
+                  {!isAudio && <MusicPicker value={music} onChange={setMusic} compact />}
                 </div>
               )}
 

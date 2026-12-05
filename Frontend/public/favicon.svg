@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- SocialButterfly mark: mirrors src/components/logo/AppLogo.jsx on the peacock brand gradient (sb-gradient token in src/index.css). -->
+  <defs>
+    <linearGradient id="brand" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#e3b04b"/>
+      <stop offset="0.25" stop-color="#00a693"/>
+      <stop offset="0.5" stop-color="#00796b"/>
+      <stop offset="0.75" stop-color="#0e6e7e"/>
+      <stop offset="1" stop-color="#0b4f6c"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#brand)"/>
+  <g transform="translate(5 5) scale(0.84)">
+    <path d="M30 30C22 12 7 8 5 22c-2 13 10 20 25 13z" fill="#fff" fill-opacity="0.92"/>
+    <path d="M34 30C42 12 57 8 59 22c2 13-10 20-25 13z" fill="#ecfdf5" fill-opacity="0.96"/>
+    <path d="M29 36C18 36 10 45 16 54c5 8 17 4 18-14z" fill="#fff" fill-opacity="0.92"/>
+    <path d="M35 36c11 0 19 9 13 18-5 8-17 4-18-14z" fill="#ecfdf5" fill-opacity="0.96"/>
+    <circle cx="32" cy="33" r="4.5" fill="#0f172a" fill-opacity="0.82"/>
+    <path d="M32 29v-9M26 17c2 0 4 1 6 3M38 17c-2 0-4 1-6 3" fill="none" stroke="#0f172a" stroke-opacity="0.82" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

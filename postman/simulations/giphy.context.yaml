@@ -1,0 +1,32 @@
+purpose:
+  stands_in_for: GIPHY search and trending used by the comment GIF picker.
+  unblocks: HTTP client verification without a live GIPHY API key or provider traffic.
+assumptions:
+  - id: search-contract
+    status: supported
+    claim: The client sends encoded search terms, pagination, API key, g rating and limit directly to the configured GIPHY endpoint.
+    reason: The official provider documentation defines these fields and client-side requests; the stand-in validates them.
+    verification: On 2026-11-05 the real giphy.mjs client passed verify-giphy.mjs against the local Postman simulation. Request logs recorded trending, encoded cats-and-dogs search and offset 2.
+    source: https://developers.giphy.com/docs/api/; Frontend/src/utils/giphy.mjs; Frontend/scripts/verify-giphy.mjs; postman/mocks/giphy/default.js
+    updated_at: "2026-11-05"
+  - id: modeled-failures
+    status: supported
+    claim: In the modeled HTTP scenarios the client reports provider throttling and unavailability and rejects malformed responses.
+    reason: The actual JavaScript client ran over HTTP against the 429, 503 and malformed JSON stand-in responses.
+    verification: On 2026-11-05 verify-giphy.mjs exited 0; Postman request logs confirmed the three failure requests and statuses.
+    source: Frontend/scripts/verify-giphy.mjs; postman/mocks/giphy/default.js
+    updated_at: "2026-11-05"
+  - id: live-provider-results
+    status: supported
+    claim: The configured key returns live trending and search results, permits the app origin through CORS, and serves GIF preview bytes.
+    reason: The actual JavaScript client passed live provider checks after the supplied environment variable was corrected to GIPHY_API_KEY.
+    verification: Previously the key was absent and this claim was unverified. On 2026-11-05 the live script returned 24 trending and 24 happy-search results, both HTTP 200 with wildcard CORS, and an image/gif preview with HTTP 206. The signed-in app configuration returned enabled true. Browser interaction was not part of this check.
+    source: Frontend/scripts/verify-giphy-live.mjs; docs/GIF_COMMENTS.md; https://developers.giphy.com/docs/api/
+    updated_at: "2026-11-05"
+  - id: browser-rendering
+    status: unknown
+    claim: A user can complete live GIF selection and posting in the browser.
+    reason: Component tests cover the flow, and live provider requests pass, but the browser access host was unavailable for visual interaction.
+    verification: No live browser interaction was performed; the real HTTP checks establish provider access and preview availability only.
+    source: Frontend/src/components/post/CommentGifs.test.jsx; Frontend/scripts/verify-giphy-live.mjs
+    updated_at: "2026-11-05"

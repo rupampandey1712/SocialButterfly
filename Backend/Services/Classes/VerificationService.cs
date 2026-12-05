@@ -20,12 +20,15 @@ namespace SocialMediaWeb.Services.Classes
         private static readonly TimeSpan ResendCooldown = TimeSpan.FromSeconds(30);
         private const int MaximumAttempts = 5;
         private const int MaximumCodesPerHour = 5;
+        private static readonly byte[] DevelopmentHashKey = RandomNumberGenerator.GetBytes(32);
+        private readonly byte[] _hashKey;
 
         private readonly ApplicationDbContext _context;
         private readonly IServiceBusService _serviceBus;
         private readonly IUserService _users;
         private readonly bool _exposeDevCodes;
         private readonly ILogger<VerificationService>? _logger;
+        private readonly IVerificationSender? _sender;
 
         public VerificationService(
             ApplicationDbContext context,
@@ -33,13 +36,19 @@ namespace SocialMediaWeb.Services.Classes
             IUserService users,
             IHostEnvironment environment,
             IConfiguration configuration,
-            ILogger<VerificationService>? logger = null)
+            ILogger<VerificationService>? logger = null,
+            IVerificationSender? sender = null)
         {
             _context = context;
             _serviceBus = serviceBus;
             _users = users;
             _logger = logger;
-            _exposeDevCodes = environment.IsDevelopment() && configuration.GetValue("Verification:ExposeDevCodes", true);
+            _sender = sender;
+            var secret = configuration["Verification:HashKey"] ?? configuration["JWT:Secret"];
+            if (string.IsNullOrWhiteSpace(secret) && !environment.IsDevelopment()) throw new InvalidOperationException("Configure a private verification-code hashing key.");
+            _hashKey = string.IsNullOrWhiteSpace(secret) ? DevelopmentHashKey :
+                HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), "socialbutterfly-verification-v1"u8.ToArray());
+            _exposeDevCodes = environment.IsDevelopment() && configuration.GetValue("Verification:ExposeDevCodes", false);
         }
 
         public async Task<SendCodeResponseDto> SendCodeAsync(SendCodeRequestDto request)
@@ -73,6 +82,9 @@ namespace SocialMediaWeb.Services.Classes
             {
                 throw new InvalidOperationException("This contact is already verified.");
             }
+
+            if (channel != VerificationChannels.Email && purpose != VerificationPurposes.Verify && user.EmailConfirmationRequired && !user.EmailConfirmed)
+                throw new InvalidOperationException("Confirm your email before using phone sign-in or password reset.");
 
             var now = DateTime.UtcNow;
             var recent = await _context.VerificationCodes
@@ -111,18 +123,27 @@ namespace SocialMediaWeb.Services.Classes
             _context.VerificationCodes.Add(entry);
             await _context.SaveChangesAsync();
 
+            var message = new VerificationCodeMessage(Guid.NewGuid(), channel, target, purpose, code, entry.ExpiresAt);
             try
             {
-                var message = new VerificationCodeMessage(Guid.NewGuid(), channel, target, purpose, code, entry.ExpiresAt);
                 await _serviceBus.SendMessageAsync(QueueName, message, message.EventId.ToString("N"));
             }
             catch (Exception ex)
             {
                 _logger?.LogWarning(ex, "Could not queue {Channel} verification code for delivery", channel);
-                if (!_exposeDevCodes)
+                if (_sender != null && channel == VerificationChannels.Email)
                 {
-                    throw new InvalidOperationException("We couldn't send your code right now. Please try again.");
+                    try { await _sender.SendAsync(message); }
+                    catch (Exception deliveryError)
+                    {
+                        _logger?.LogWarning(deliveryError, "SMTP verification delivery failed");
+                        _context.VerificationCodes.Remove(entry);
+                        await _context.SaveChangesAsync();
+                        throw new InvalidOperationException("We couldn't send your code right now. Please try again.");
+                    }
                 }
+                else if (!_exposeDevCodes || user.EmailConfirmationRequired)
+                    throw new InvalidOperationException("We couldn't send your code right now. Please try again.");
             }
 
             return new SendCodeResponseDto
@@ -130,7 +151,7 @@ namespace SocialMediaWeb.Services.Classes
                 Channel = channel,
                 Destination = IdentityRules.Mask(target),
                 ExpiresAt = entry.ExpiresAt,
-                DevCode = _exposeDevCodes ? code : null
+                DevCode = _exposeDevCodes && !user.EmailConfirmationRequired ? code : null
             };
         }
 
@@ -152,7 +173,8 @@ namespace SocialMediaWeb.Services.Classes
                 .OrderByDescending(c => c.CreatedAt)
                 .FirstOrDefaultAsync();
 
-            if (entry == null || entry.ExpiresAt <= now || entry.User == null || entry.User.IsDeleted)
+            if (entry == null || entry.ExpiresAt <= now || entry.User == null || entry.User.IsDeleted ||
+                (channel == VerificationChannels.Email ? IdentityRules.NormalizeEmail(entry.User.Email) != target : entry.User.PhoneNumber != target))
             {
                 throw new InvalidOperationException("That code has expired. Request a new one.");
             }
@@ -166,11 +188,14 @@ namespace SocialMediaWeb.Services.Classes
                     Encoding.ASCII.GetBytes(entry.CodeHash), Encoding.ASCII.GetBytes(Hash(target, code))))
             {
                 entry.Attempts++;
-                await _context.SaveChangesAsync();
+                await SaveRedemptionAsync();
                 throw new UnauthorizedAccessException("That code isn't valid. Check it and try again.");
             }
 
             var user = entry.User;
+
+            if (purpose != VerificationPurposes.Verify && channel != VerificationChannels.Email && user.EmailConfirmationRequired && !user.EmailConfirmed)
+                throw new SocialMediaWeb.Security.EmailConfirmationRequiredException(user.Email);
 
             if (purpose == VerificationPurposes.Reset)
             {
@@ -183,7 +208,7 @@ namespace SocialMediaWeb.Services.Classes
             if (channel == VerificationChannels.Email) user.EmailConfirmed = true;
             else user.PhoneConfirmed = true;
 
-            await _context.SaveChangesAsync();
+            await SaveRedemptionAsync();
 
             return purpose == VerificationPurposes.Verify ? null : _users.ToLoginResponse(user);
         }
@@ -216,9 +241,15 @@ namespace SocialMediaWeb.Services.Classes
                 VerificationChannels.Sms);
         }
 
-        private static string Hash(string target, string code)
+        private async Task SaveRedemptionAsync()
         {
-            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"{target}:{code}"));
+            try { await _context.SaveChangesAsync(); }
+            catch (DbUpdateConcurrencyException) { throw new InvalidOperationException("This code changed or was already used. Please try again or request a new code."); }
+        }
+
+        private string Hash(string target, string code)
+        {
+            var bytes = HMACSHA256.HashData(_hashKey, Encoding.UTF8.GetBytes($"{target}:{code}"));
             return Convert.ToHexString(bytes);
         }
     }

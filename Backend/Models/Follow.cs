@@ -1,6 +1,6 @@
 namespace SocialMediaWeb.Models
 {
-    /// <summary>One-way Instagram-style follow, independent of mutual friendships.</summary>
+    /// <summary>One-way follow, independent of mutual friendships.</summary>
     public class Follow
     {
         public int Id { get; set; }

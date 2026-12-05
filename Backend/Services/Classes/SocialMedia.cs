@@ -34,6 +34,7 @@ namespace SocialMediaWeb.Services.Classes
             var post = new SocialMediaPost
             {
                 Descriprion = createDto.Description,
+                AltText = string.IsNullOrWhiteSpace(createDto.AltText) ? null : createDto.AltText.Trim(),
                 UserId = createDto.UserId,
                 CreatedAt = createDto.CreatedAt ?? DateTime.UtcNow
             };
@@ -98,16 +99,6 @@ namespace SocialMediaWeb.Services.Classes
             return post;
         }
 
-        public async Task<List<SocialMediaPost>> AllPost()
-        {
-            return await _context.Posts.Include(p => p.User).ToListAsync();
-        }
-
-        public async Task<List<SocialMediaPost>> GetUserpost(int id)
-        {
-            return await _context.Posts.Include(p => p.User).Where(e => e.UserId == id).ToListAsync();
-        }
-
         public async Task<List<PostFeedDto>> GetFeedAsync(int? viewerId, int skip, int take)
         {
             var posts = await ProjectToFeed(_context.Posts, viewerId)
@@ -116,6 +107,37 @@ namespace SocialMediaWeb.Services.Classes
                 .ToListAsync();
 
             return ResolveImageUrls(posts);
+        }
+
+        public async Task<List<PostFeedDto>> GetRecommendedAsync(int viewerId, int skip, int take)
+        {
+            if (await _context.Users.AnyAsync(u => u.Id == viewerId && u.Dob != default && u.Dob > DateTime.UtcNow.Date.AddYears(-18)))
+                return await GetFeedAsync(viewerId, skip, take); // No behavioural ranking for minors.
+            var recent = DateTime.UtcNow.AddDays(-7);
+            var ranked = _context.Posts.VisibleTo(_context, viewerId).Where(p => p.UserId != viewerId && p.User != null && !p.User.IsDeleted && p.User.Role != "Admin")
+                .Select(p => new {
+                    p.Id,
+                    Followed = _context.Follows.Any(f => f.FollowerId == viewerId && f.FollowingId == p.UserId),
+                    Affinity = _context.Likes.Count(l => l.UserId == viewerId && l.Post != null && l.Post.UserId == p.UserId) +
+                        _context.Comments.Count(c => c.UserId == viewerId && c.SocialMediaPost != null && c.SocialMediaPost.UserId == p.UserId),
+                    Network = p.Likes.Count(l => _context.Follows.Any(f => f.FollowerId == viewerId && f.FollowingId == l.UserId)),
+                    Engagement = p.Likes.Count + p.Comments.Count,
+                    p.CreatedAt
+                })
+                .OrderByDescending(p => (p.Followed ? 30 : 0) + (p.Affinity > 5 ? 5 : p.Affinity) * 5 +
+                    (p.Network > 5 ? 5 : p.Network) * 3 + (p.Engagement > 20 ? 20 : p.Engagement) + (p.CreatedAt >= recent ? 15 : 0))
+                .ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id);
+            var page = await ranked.Skip(Math.Max(skip, 0)).Take(Math.Clamp(take, 1, 50)).ToListAsync();
+            var ids = page.Select(row => row.Id).ToList();
+            var posts = await ProjectToFeed(_context.Posts.Where(p => ids.Contains(p.Id)), viewerId).ToListAsync();
+            var byId = posts.ToDictionary(p => p.Id);
+            var result = page.Where(row => byId.ContainsKey(row.Id)).Select(row => {
+                var post = byId[row.Id];
+                post.RecommendationReason = row.Followed ? "From someone you follow" : row.Affinity > 0 ? "Because you interacted with this creator" :
+                    row.Network > 0 ? "Liked by people you follow" : "Discover something new";
+                return post;
+            }).ToList();
+            return ResolveImageUrls(result);
         }
 
         public async Task<List<PostFeedDto>> GetUserPostsAsync(int userId, int? viewerId)
@@ -166,11 +188,12 @@ namespace SocialMediaWeb.Services.Classes
             return true;
         }
 
-        private static IQueryable<PostFeedDto> ProjectToFeed(IQueryable<SocialMediaPost> posts, int? viewerId)
+        private IQueryable<PostFeedDto> ProjectToFeed(IQueryable<SocialMediaPost> posts, int? viewerId)
         {
+            // Audience applies private accounts, blocks, suspensions and moderator removals.
             return posts
                 .AsNoTracking()
-                .Where(p => p.User == null || !p.User.IsDeleted)
+                .VisibleTo(_context, viewerId)
                 .OrderByDescending(p => p.CreatedAt)
                 .ThenByDescending(p => p.Id)
                 .Select(p => new PostFeedDto
@@ -178,6 +201,7 @@ namespace SocialMediaWeb.Services.Classes
                     Id = p.Id,
                     ImagePath = p.ImagePath,
                     Description = p.Descriprion,
+                    AltText = p.AltText,
                     CreatedAt = p.CreatedAt,
                     User = p.User == null ? null : new PostAuthorDto
                     {
@@ -189,7 +213,8 @@ namespace SocialMediaWeb.Services.Classes
                     MusicTitle = p.MusicTitle,
                     MusicArtist = p.MusicArtist,
                     LikeCount = p.Likes.Count,
-                    CommentCount = p.Comments.Count,
+                    CommentCount = p.Comments.Count(c => c.HiddenAt == null),
+                    IsHidden = p.HiddenAt != null,
                     IsLiked = viewerId != null && p.Likes.Any(l => l.UserId == viewerId)
                 });
         }

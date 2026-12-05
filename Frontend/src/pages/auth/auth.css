@@ -5,8 +5,8 @@
   display: flex;
   min-height: 100vh;
   overflow: hidden;
-  background: var(--ig-bg);
-  color: var(--ig-text);
+  background: var(--sb-bg);
+  color: var(--sb-text);
 }
 
 .authAurora {
@@ -28,9 +28,9 @@
   animation: auroraDrift 18s ease-in-out infinite alternate;
 }
 
-.blobOne { top: -12%; left: -8%; background: #fa7e1e; }
-.blobTwo { right: -10%; bottom: -18%; background: #962fbf; animation-duration: 22s; animation-delay: -6s; }
-.blobThree { top: 30%; left: 40%; background: #d62976; opacity: 0.22; animation-duration: 26s; animation-delay: -12s; }
+.blobOne { top: -12%; left: -8%; background: #00a693; }
+.blobTwo { right: -10%; bottom: -18%; background: #0e6e7e; animation-duration: 22s; animation-delay: -6s; }
+.blobThree { top: 30%; left: 40%; background: #00796b; opacity: 0.22; animation-duration: 26s; animation-delay: -12s; }
 
 :root[data-theme="dark"] .auroraBlob { opacity: 0.18; }
 
@@ -60,7 +60,7 @@
   justify-content: center;
   width: 380px;
   height: 600px;
-  animation: showcaseIn 900ms var(--ig-ease) both;
+  animation: showcaseIn 900ms var(--sb-ease) both;
 }
 
 @keyframes showcaseIn {
@@ -140,7 +140,7 @@
   height: 30px;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
 }
 
 .authPhoneLine {
@@ -158,8 +158,8 @@
   gap: 6px;
   padding: 10px 14px;
   border-radius: 999px;
-  background: var(--ig-surface);
-  color: var(--ig-text);
+  background: var(--sb-surface);
+  color: var(--sb-text);
   font-size: 14px;
   font-weight: 700;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
@@ -168,11 +168,11 @@
 
 .authBubble svg { font-size: 20px; }
 .bubbleLike { top: 90px; right: 0; }
-.bubbleLike svg { color: var(--ig-red); }
+.bubbleLike svg { color: var(--sb-red); }
 .bubbleComment { bottom: 140px; left: 0; }
-.bubbleComment svg { color: var(--ig-blue); }
+.bubbleComment svg { color: var(--sb-blue); }
 .bubbleFollow { bottom: 50px; right: 20px; }
-.bubbleFollow svg { color: #962fbf; }
+.bubbleFollow svg { color: #0e6e7e; }
 
 @keyframes bubbleFloat {
   0%, 100% { transform: translateY(0) scale(1); }
@@ -187,7 +187,7 @@
   gap: 12px;
   width: 360px;
   max-width: 100%;
-  animation: columnIn 700ms var(--ig-ease) 120ms both;
+  animation: columnIn 700ms var(--sb-ease) 120ms both;
 }
 
 @keyframes columnIn {
@@ -196,9 +196,9 @@
 }
 
 .authCard {
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--ig-surface) 88%, transparent);
+  background: color-mix(in srgb, var(--sb-surface) 88%, transparent);
   backdrop-filter: blur(18px);
 }
 
@@ -231,7 +231,7 @@
 
 .authSubtitle {
   margin: 0 0 20px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
   line-height: 1.4;
   text-align: center;
@@ -245,7 +245,7 @@
 
 /* Each step / mode slides in. */
 .authStep {
-  animation: stepIn 420ms var(--ig-ease) both;
+  animation: stepIn 420ms var(--sb-ease) both;
 }
 
 .authStep.isBack {
@@ -274,16 +274,16 @@
   height: 42px;
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 6px;
-  background: var(--ig-input-bg);
+  background: var(--sb-input-bg);
   transition: border-color 160ms ease, box-shadow 160ms ease;
   cursor: text;
 }
 
 .authField.isFocused label {
-  border-color: var(--ig-muted);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-blue) 14%, transparent);
+  border-color: var(--sb-muted);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sb-blue) 14%, transparent);
 }
 
 .authField.is-invalid label {
@@ -296,13 +296,13 @@
   left: 10px;
   right: 70px;
   overflow: hidden;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
   transform: translateY(-50%);
   transform-origin: left center;
-  transition: transform 160ms var(--ig-ease), top 160ms var(--ig-ease);
+  transition: transform 160ms var(--sb-ease), top 160ms var(--sb-ease);
   pointer-events: none;
 }
 
@@ -318,7 +318,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 13px;
 }
 
@@ -345,7 +345,7 @@
 .authFieldOk,
 .authFieldBad {
   font-size: 22px !important;
-  animation: adornPop 320ms var(--ig-ease-spring);
+  animation: adornPop 320ms var(--sb-ease-spring);
 }
 
 .authFieldOk { color: #2ecc71; }
@@ -359,15 +359,15 @@
 .authFieldSpinner {
   width: 16px;
   height: 16px;
-  border: 2px solid var(--ig-elevated);
-  border-top-color: var(--ig-muted);
+  border: 2px solid var(--sb-elevated);
+  border-top-color: var(--sb-muted);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
 
 .authFieldHint {
   margin: 4px 2px 2px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
   animation: fadeIn 200ms ease both;
 }
@@ -380,7 +380,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -396,7 +396,7 @@
   overflow: hidden;
   border: 0;
   border-radius: 8px;
-  background: var(--ig-blue);
+  background: #00796b;
   color: #fff;
   font-size: 14px;
   font-weight: 600;
@@ -404,7 +404,7 @@
   transition: background 160ms ease, opacity 160ms ease, transform 120ms ease;
 }
 
-.authPrimary:hover:not(:disabled) { background: var(--ig-blue-hover); }
+.authPrimary:hover:not(:disabled) { background: #00695c; }
 .authPrimary:active:not(:disabled) { transform: scale(0.98); }
 .authPrimary:disabled { opacity: 0.45; cursor: default; }
 
@@ -429,7 +429,7 @@
   align-items: center;
   gap: 16px;
   margin: 18px 0;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 13px;
   font-weight: 600;
 }
@@ -439,7 +439,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--ig-border);
+  background: var(--sb-border);
 }
 
 .authAlt {
@@ -452,15 +452,56 @@
   border: 0;
   border-radius: 8px;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background 160ms ease;
 }
 
-.authAlt:hover { background: var(--ig-surface-hover); }
-.authAlt svg { color: #962fbf; }
+.authAlt:hover { background: var(--sb-surface-hover); }
+.authAlt svg { color: #0e6e7e; }
+
+/* "Continue with ..." provider buttons */
+.authSocial {
+  display: grid;
+  gap: 8px;
+}
+
+.authSocialButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--sb-border);
+  border-radius: 8px;
+  background: var(--sb-surface);
+  color: var(--sb-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.authSocialButton:hover:not(:disabled) { background: var(--sb-surface-hover); }
+.authSocialButton:focus-visible { outline: 2px solid #0e6e7e; outline-offset: 2px; }
+.authSocialButton:disabled { opacity: 0.6; cursor: progress; }
+.authSocialButton svg { font-size: 20px; }
+.authSocialButton.isGoogle svg { color: #4285f4; }
+.authSocialButton.isFacebook svg { color: #1877f2; }
+.authSocialButton.isGitHub svg,
+.authSocialButton.isApple svg { color: var(--sb-text); }
+
+/* Second sign-in step */
+.authMfaHint {
+  margin: 0;
+  color: var(--sb-muted);
+  font-size: 13px;
+  text-align: center;
+}
 
 .authLinkRow {
   margin-top: 14px;
@@ -471,7 +512,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 12px;
   cursor: pointer;
 }
@@ -480,13 +521,13 @@
 
 .authCardFooter a,
 .authCardFooter button {
-  color: var(--ig-blue);
+  color: var(--sb-blue);
   font-weight: 600;
 }
 
 .authLegal {
   margin: 8px 0 0;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
   text-align: center;
 }
@@ -514,7 +555,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -529,7 +570,7 @@
   margin-bottom: 14px;
   padding: 3px;
   border-radius: 10px;
-  background: var(--ig-elevated);
+  background: var(--sb-elevated);
 }
 
 .authSegment button {
@@ -538,14 +579,14 @@
   padding: 7px 0;
   border: 0;
   background: none;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: color 200ms ease;
 }
 
-.authSegment button.isActive { color: var(--ig-text); }
+.authSegment button.isActive { color: var(--sb-text); }
 
 .authSegmentPill {
   position: absolute;
@@ -554,9 +595,9 @@
   left: 3px;
   width: calc(50% - 3px);
   border-radius: 8px;
-  background: var(--ig-surface);
+  background: var(--sb-surface);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-  transition: transform 300ms var(--ig-ease-spring);
+  transition: transform 300ms var(--sb-ease-spring);
 }
 
 .authSegment.isRight .authSegmentPill {
@@ -583,8 +624,8 @@
 .passwordMeterBars span {
   height: 4px;
   border-radius: 2px;
-  background: var(--ig-elevated);
-  transition: background 300ms ease, transform 300ms var(--ig-ease-spring);
+  background: var(--sb-elevated);
+  transition: background 300ms ease, transform 300ms var(--sb-ease-spring);
 }
 
 .passwordMeterBars span.isOn { transform: scaleY(1.4); }
@@ -595,7 +636,7 @@
 
 .passwordMeterLabel {
   min-width: 56px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
   text-align: right;
 }
@@ -612,28 +653,28 @@
 .otpInput input {
   width: 100%;
   height: 52px;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 10px;
   outline: 0;
-  background: var(--ig-input-bg);
-  color: var(--ig-text);
+  background: var(--sb-input-bg);
+  color: var(--sb-text);
   font-size: 22px;
   font-weight: 700;
   text-align: center;
-  caret-color: var(--ig-blue);
-  transition: border-color 160ms ease, transform 200ms var(--ig-ease-spring), box-shadow 160ms ease;
-  animation: otpIn 380ms var(--ig-ease-spring) both;
+  caret-color: var(--sb-blue);
+  transition: border-color 160ms ease, transform 200ms var(--sb-ease-spring), box-shadow 160ms ease;
+  animation: otpIn 380ms var(--sb-ease-spring) both;
 }
 
 .otpInput input:focus {
-  border-color: var(--ig-blue);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-blue) 18%, transparent);
+  border-color: var(--sb-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sb-blue) 18%, transparent);
   transform: translateY(-2px);
 }
 
 .otpInput input.isFilled {
-  border-color: var(--ig-text);
-  animation: otpFill 260ms var(--ig-ease-spring);
+  border-color: var(--sb-text);
+  animation: otpFill 260ms var(--sb-ease-spring);
 }
 
 .otpInput.hasError input {
@@ -654,7 +695,7 @@
   display: flex;
   justify-content: space-between;
   margin: 10px 2px 0;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 13px;
 }
 
@@ -665,17 +706,17 @@
   gap: 10px;
   margin-top: 14px;
   padding: 10px 12px;
-  border: 1px dashed var(--ig-border);
+  border: 1px dashed var(--sb-border);
   border-radius: 10px;
-  background: var(--ig-input-bg);
-  color: var(--ig-muted);
+  background: var(--sb-input-bg);
+  color: var(--sb-muted);
   font-size: 12px;
   line-height: 1.4;
-  animation: fadeUp 360ms var(--ig-ease) both;
+  animation: fadeUp 360ms var(--sb-ease) both;
 }
 
 .devCodeHint code {
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-weight: 700;
 }
 
@@ -692,17 +733,17 @@
   width: 8px;
   height: 8px;
   border-radius: 4px;
-  background: var(--ig-elevated);
-  transition: width 300ms var(--ig-ease), background 300ms ease;
+  background: var(--sb-elevated);
+  transition: width 300ms var(--sb-ease), background 300ms ease;
 }
 
 .authProgress span.isActive {
   width: 24px;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
 }
 
 .authProgress span.isDone {
-  background: var(--ig-blue);
+  background: var(--sb-blue);
 }
 
 .authSuggestions {
@@ -714,21 +755,21 @@
 
 .authSuggestions button {
   padding: 3px 10px;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 999px;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 12px;
   cursor: pointer;
-  animation: fadeUp 300ms var(--ig-ease) both;
+  animation: fadeUp 300ms var(--sb-ease) both;
   transition: background 150ms ease;
 }
 
-.authSuggestions button:hover { background: var(--ig-surface-hover); }
+.authSuggestions button:hover { background: var(--sb-surface-hover); }
 
 .authTerms {
   margin: 12px 0 4px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
   line-height: 1.5;
   text-align: center;
@@ -760,20 +801,20 @@
 }
 
 .authAvatarPicker .igRing img {
-  border: 4px solid var(--ig-surface);
+  border: 4px solid var(--sb-surface);
 }
 
 .authAvatarPlaceholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px dashed var(--ig-border);
-  color: var(--ig-muted);
-  transition: border-color 200ms ease, transform 300ms var(--ig-ease-spring);
+  border: 2px dashed var(--sb-border);
+  color: var(--sb-muted);
+  transition: border-color 200ms ease, transform 300ms var(--sb-ease-spring);
 }
 
 .authAvatarPicker:hover .authAvatarPlaceholder {
-  border-color: var(--ig-blue);
+  border-color: var(--sb-blue);
   transform: scale(1.04);
 }
 
@@ -785,9 +826,9 @@
   bottom: 6px;
   display: flex;
   padding: 6px;
-  border: 3px solid var(--ig-surface);
+  border: 3px solid var(--sb-surface);
   border-radius: 50%;
-  background: var(--ig-blue);
+  background: var(--brand-primary);
   color: #fff;
 }
 
@@ -797,16 +838,16 @@
   width: 100%;
   min-height: 80px;
   padding: 10px;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 8px;
   outline: 0;
-  background: var(--ig-input-bg);
-  color: var(--ig-text);
+  background: var(--sb-input-bg);
+  color: var(--sb-text);
   font-size: 14px;
   resize: none;
 }
 
-.authTextarea:focus { border-color: var(--ig-muted); }
+.authTextarea:focus { border-color: var(--sb-muted); }
 
 .authWelcome {
   display: flex;
@@ -824,9 +865,9 @@
   height: 84px;
   margin-bottom: 16px;
   border-radius: 50%;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   color: #fff;
-  animation: checkIn 700ms var(--ig-ease-spring) both;
+  animation: checkIn 700ms var(--sb-ease-spring) both;
 }
 
 .authWelcomeIcon svg { font-size: 48px; }
@@ -845,11 +886,11 @@
   margin: -8px 0 16px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--ig-unread);
-  color: var(--ig-text);
+  background: var(--sb-unread);
+  color: var(--sb-text);
   font-size: 13px;
   text-align: center;
-  animation: fadeUp 360ms var(--ig-ease) both;
+  animation: fadeUp 360ms var(--sb-ease) both;
 }
 
 /* Honeypot: off-screen (not display:none, which some bots skip) and out of tab order. */
@@ -870,10 +911,10 @@
   margin: -8px 0 16px;
   padding: 8px 12px;
   border-radius: 999px;
-  background: var(--ig-elevated);
-  color: var(--ig-text);
+  background: var(--sb-elevated);
+  color: var(--sb-text);
   font-size: 13px;
-  animation: fadeUp 300ms var(--ig-ease) both;
+  animation: fadeUp 300ms var(--sb-ease) both;
 }
 
 .authHumanCheck svg { color: #2ecc71; }

@@ -47,18 +47,5 @@ namespace SocialMediaWeb.Controllers
             }
         }
 
-        [HttpPut]
-        public async Task<IActionResult> UpdateIsDeletedFlag([FromQuery] int id, [FromQuery] UpdateUserFlag flag)
-        {
-            try
-            {
-                await _service.UpdateIsUserDelete(id, flag);
-                return Ok();
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status400BadRequest, $"Error Getting Data: {ex.Message}");
-            }
-        }
     }
 }

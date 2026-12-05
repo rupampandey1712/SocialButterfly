@@ -3,23 +3,18 @@ import { ChatBubbleRounded, FavoriteRounded, PersonAddAlt1Rounded, VerifiedUserR
 import { BOT_CHECK_EVENT } from "../../utils/botCheck";
 import AppLogo from "../../components/logo/AppLogo";
 import "./auth.css";
+import { LegalLinks } from "../../components/privacy/PrivacyControls";
 
-const showcase = [
-  "/assets/post/1.jpeg",
-  "/assets/post/3.jpeg",
-  "/assets/post/5.jpeg",
-  "/assets/post/8.jpeg",
-  "/assets/post/10.jpeg",
-];
+const showcase = ["/brand/connections.svg"];
 
 const bubbles = [
-  { icon: <FavoriteRounded />, label: "128", className: "bubbleLike" },
-  { icon: <ChatBubbleRounded />, label: "24", className: "bubbleComment" },
-  { icon: <PersonAddAlt1Rounded />, label: "+3", className: "bubbleFollow" },
+  { icon: <FavoriteRounded />, label: "Photos", className: "bubbleLike" },
+  { icon: <ChatBubbleRounded />, label: "Conversations", className: "bubbleComment" },
+  { icon: <PersonAddAlt1Rounded />, label: "Connections", className: "bubbleFollow" },
 ];
 
 /**
- * Instagram-style auth layout: an animated phone showcase on the left and the
+ * Auth layout: an animated phone showcase on the left and the
  * form card(s) on the right, over a slowly drifting gradient background.
  */
 export default function AuthShell({ children, footer, showcaseVisible = true }) {
@@ -88,7 +83,7 @@ export default function AuthShell({ children, footer, showcaseVisible = true }) 
             {children}
           </div>
           {footer && <div className="authCard authCardFooter">{footer}</div>}
-          <p className="authLegal">© {new Date().getFullYear()} SocialButterfly · Connect. Share. Grow.</p>
+          <LegalLinks /><p className="authLegal">© {new Date().getFullYear()} SocialButterfly · Connect. Share. Grow.</p>
         </section>
       </main>
     </div>

@@ -5,6 +5,7 @@
         public IFormFile? ImageFile { get; set; }
         public string? Image { get; set; }
         public string? Description { get; set; }
+        [System.ComponentModel.DataAnnotations.MaxLength(500)] public string? AltText { get; set; }
         public DateTime? CreatedAt { get; set; }
         public int? UserId { get; set; }
 

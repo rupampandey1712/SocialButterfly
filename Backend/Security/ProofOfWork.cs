@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace SocialMediaWeb.Security
 {
@@ -18,14 +17,14 @@ namespace SocialMediaWeb.Security
         private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
 
         private readonly byte[] _key;
-        private readonly IMemoryCache _usedChallenges;
+        private readonly IAbuseStore _usedChallenges;
 
-        public ProofOfWork(IConfiguration configuration, IMemoryCache cache)
+        public ProofOfWork(IConfiguration configuration, IAbuseStore usedChallenges)
         {
             // Derived from the JWT secret so every API instance agrees without extra config.
             var secret = configuration["Security:PowSecret"] ?? configuration["JWT:Secret"] ?? string.Empty;
             _key = HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes("socialbutterfly-pow-v1"));
-            _usedChallenges = cache;
+            _usedChallenges = usedChallenges;
         }
 
         private sealed record Payload(string S, int D, long E, string Sc);
@@ -41,8 +40,8 @@ namespace SocialMediaWeb.Security
             return $"{body}.{Sign(body)}";
         }
 
-        /// <summary>Checks a "challenge:nonce" proof. Each challenge can be used once.</summary>
-        public bool Verify(string? proof, int requiredDifficulty, string scope)
+        /// <summary>Checks a "challenge:nonce" proof. Each challenge can be used once, on any API instance.</summary>
+        public async Task<bool> VerifyAsync(string? proof, int requiredDifficulty, string scope)
         {
             if (string.IsNullOrWhiteSpace(proof) || proof.Length > 512)
             {
@@ -87,15 +86,9 @@ namespace SocialMediaWeb.Security
                 return false;
             }
 
-            // Single use: a solved challenge cannot be replayed for more attempts.
-            var cacheKey = "pow-used:" + parts[1];
-            if (_usedChallenges.TryGetValue(cacheKey, out _))
-            {
-                return false;
-            }
-
-            _usedChallenges.Set(cacheKey, true, Lifetime);
-            return true;
+            // Single use: a solved challenge cannot be replayed for more attempts. The claim is
+            // atomic in Redis, so two replicas can't both accept the same proof.
+            return await _usedChallenges.TryClaimAsync("pow-used:" + parts[1], Lifetime);
         }
 
         public static int LeadingZeroBits(byte[] hash)

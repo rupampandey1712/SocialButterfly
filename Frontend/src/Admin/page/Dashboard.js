@@ -1,135 +1,58 @@
-import StatusCard from '../component/StatusCard';
-import ChartLine from '../component/ChartLine';
-import ChartBar from '../component/ChartBar';
-import PageVisitsCard from '../component/PageVisitsCard';
-import TrafficCard from '../component/TrafficCard';
-import { Icon } from '@iconify/react';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { LegalLinks } from "../../components/privacy/PrivacyControls";
+import { timeAgo } from "../../utils/time";
+import { ACTION_LABELS, fetchModerationHistory, fetchModerationSummary } from "../../utils/moderation";
+import "../moderation.css";
 
+/** Administrator home: live moderation counts (from the database) and recent actions. */
 export default function Dashboard() {
-    return (
-        <>
-            <div className="admin-dashboard-hero bg-light-blue-500 px-3 md:px-8">
-                <div className="container mx-auto max-w-full">
-                    <div className="admin-command-panel">
-                        <div className="admin-command-main">
-                            <span className="admin-command-badge">
-                                <Icon icon="lucide:sparkles" width="16" />
-                                AI command center
-                            </span>
-                            <h2>Monitor growth, trust, and community signals in one intelligent cockpit.</h2>
-                            <p>
-                                Your social network is trending positive. AI detected stronger creator activity,
-                                stable moderation load, and a healthy rise in returning users.
-                            </p>
-                            <div className="admin-command-actions">
-                                <a href="/tables" className="admin-primary-action">
-                                    <Icon icon="lucide:users-round" width="17" />
-                                    Review users
-                                </a>
-                                <a href="/calendar" className="admin-secondary-action">
-                                    <Icon icon="lucide:calendar-days" width="17" />
-                                    Plan content
-                                </a>
-                            </div>
-                        </div>
-                        <div className="admin-command-side">
-                            <div className="admin-model-ring">
-                                <div>
-                                    <strong>84%</strong>
-                                    <span>AI Score</span>
-                                </div>
-                            </div>
-                            <div className="admin-ai-grid">
-                                <div>
-                                    <span>Sentiment</span>
-                                    <strong>High</strong>
-                                </div>
-                                <div>
-                                    <span>Risk</span>
-                                    <strong>Low</strong>
-                                </div>
-                                <div>
-                                    <span>Growth</span>
-                                    <strong>+8.2%</strong>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  const [summary, setSummary] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    fetchModerationSummary().then(setSummary).catch(() => setError("Moderation statistics are unavailable."));
+    fetchModerationHistory().then(setHistory).catch(() => setHistory([]));
+  }, []);
 
-            <div className="px-3 md:px-8 -mt-24">
-                <div className="container mx-auto max-w-full">
-                    <div className="grid grid-cols-1 xl:grid-cols-5">
-                        <div className="xl:col-start-1 xl:col-end-4 px-4 mb-14">
-                            <ChartLine />
-                        </div>
-                        <div className="xl:col-start-4 xl:col-end-6 px-4 mb-14">
-                            <ChartBar />
-                        </div>
-                    </div>
-                </div>
-            </div>
+  return (
+    <main className="modPage" id="main-content">
+      <header className="modPageHeader">
+        <div><p className="modKicker">SocialButterfly</p><h1>Community administration</h1></div>
+        <p>Review reports, manage accounts and guardian permissions. Every action is recorded in the moderation log.</p>
+      </header>
+      {error && <p role="alert" className="modError">{error}</p>}
+      <div className="modStats">
+        <Link to="/reports" className="modStat isHighlight"><strong>{summary?.openReports ?? "…"}</strong><span>Open reports</span></Link>
+        <Link to="/users" className="modStat"><strong>{summary?.totalAccounts ?? "…"}</strong><span>Member accounts</span></Link>
+        <Link to="/users?filter=suspended" className="modStat"><strong>{summary?.suspendedAccounts ?? "…"}</strong><span>Suspended</span></Link>
+        <Link to="/users?filter=private" className="modStat"><strong>{summary?.privateAccounts ?? "…"}</strong><span>Private accounts</span></Link>
+      </div>
 
-            <div className="px-3 md:px-8">
-                <div className="container mx-auto max-w-full">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 mb-4">
-                        <StatusCard
-                            color="bg-pink-500"
-                            icon="tabler:trending-up"
-                            title="Traffic"
-                            amount="350,897"
-                            percentage="3.48"
-                            percentageIcon="mdi:arrow-upward"
-                            percentageColor="green"
-                            date="Since last month"
-                        />
-                        <StatusCard
-                            color="bg-orange-500"
-                            icon="material-symbols:groups"
-                            title="New Users"
-                            amount="2,356"
-                            percentage="3.48"
-                            percentageIcon="mdi:arrow-downward"
-                            percentageColor="red"
-                            date="Since last week"
-                        />
-                        <StatusCard
-                            color="bg-purple-500"
-                            icon="material-symbols:paid"
-                            title="Sales"
-                            amount="924"
-                            percentage="1.10"
-                            percentageIcon="mdi:arrow-downward"
-                            percentageColor="orange"
-                            date="Since yesterday"
-                        />
-                        <StatusCard
-                            color="bg-blue-500"
-                            icon="ic:baseline-poll"
-                            title="Performance"
-                            amount="49,65%"
-                            percentage="12"
-                            percentageIcon="mdi:arrow-upward"
-                            percentageColor="green"
-                            date="Since last month"
-                        />
-                    </div>
-                </div>
-            </div>
+      <section className="modSection">
+        <h2>Recent moderation</h2>
+        {history.length === 0 ? <p className="modMuted">No moderation actions yet.</p> : (
+          <ul className="modHistory">
+            {history.map((a) => (
+              <li key={a.id}>
+                <strong>{ACTION_LABELS[a.action] || a.action}</strong> ({a.targetType} #{a.targetId}) by {a.moderator?.name || "an administrator"} · {timeAgo(a.createdAt)}{a.note ? ` · ${a.note}` : ""}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
-            <div className="px-3 md:px-8 h-auto">
-                <div className="container mx-auto max-w-full">
-                    <div className="grid grid-cols-1 xl:grid-cols-5">
-                        <div className="xl:col-start-1 xl:col-end-4 px-4 mb-14">
-                            <PageVisitsCard />
-                        </div>
-                        <div className="xl:col-start-4 xl:col-end-6 px-4 mb-14">
-                            <TrafficCard />
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </>
-    );
+      <section className="modSection">
+        <h2>Guardian verification</h2>
+        <p className="modMuted">Review identity and parental authority using the operator's approved process.</p>
+        <Link to="/guardian-reviews" className="modBack">Open guardian reviews →</Link>
+      </section>
+      <section className="modSection">
+        <h2>Privacy and business information</h2>
+        <p className="modMuted">Complete operator contacts and operational procedures before public launch.</p>
+        <Link to="/legal/business" className="modBack">Business details →</Link>
+      </section>
+      <LegalLinks />
+    </main>
+  );
 }

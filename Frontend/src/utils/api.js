@@ -11,7 +11,7 @@ export function getApiUrl(path) {
 }
 
 // Endpoints where a 401 means "wrong password/code", not "session expired".
-const credentialEndpoints = ["/api/Account/login", "/api/Account/code/"];
+const credentialEndpoints = ["/api/Account/login", "/api/Account/code/", "/api/privacy/me/", "/api/privacy/guardian/verify"];
 export const SESSION_KEYS = ["isLoggedIn", "Id", "url", "imagePath", "name", "role", "username"];
 
 /**

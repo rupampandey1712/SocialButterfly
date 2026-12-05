@@ -17,6 +17,7 @@ import { apiError } from "../../utils/account";
 import { fetchImageJob, fetchMyImages, fetchStudioStatus, generateImage, shareImage, TERMINAL_STATUSES } from "../../utils/images";
 import { timeAgo } from "../../utils/time";
 import "./studio.css";
+import AgentStudio from "./AgentStudio";
 
 const styleLabels = {
   none: "No style",
@@ -59,7 +60,8 @@ function useElapsed(since, active) {
 }
 
 /**
- * AI Studio: text-to-image with the local ComfyUI Flux workflow. Jobs are processed
+ * AI Studio: text-to-image with Flux, either on a local ComfyUI server or NVIDIA's hosted
+ * image API (status.provider "comfyui" | "nim"). Jobs are processed
  * asynchronously by the Azure Function, so this page polls the job until it finishes.
  */
 export default function Studio() {
@@ -162,7 +164,9 @@ export default function Studio() {
   const offline = status && !status.online;
   const remaining = status?.remainingToday;
   const canvasAspect = job ? `${job.width} / ${job.height}` : aspect === "portrait" ? "2 / 3" : aspect === "landscape" ? "3 / 2" : "1 / 1";
-  const stage = job?.status === "Queued" ? "Waiting for the GPU…" : elapsed < 8 ? "Loading the Flux model…" : "Painting your image…";
+  const hosted = status?.provider === "nim";
+  const stage = job?.status === "Queued" ? (hosted ? "Getting started…" : "Waiting for the GPU…")
+    : elapsed < 8 && !hosted ? "Loading the Flux model…" : "Painting your image…";
 
   return (
     <>
@@ -172,7 +176,7 @@ export default function Studio() {
           <span className="studioIcon"><AutoAwesomeRounded /></span>
           <div>
             <h1>AI Studio</h1>
-            <p>Describe anything and create an image with Flux, running on your own ComfyUI.</p>
+            <p>Describe anything and create an image with Flux{hosted ? "." : ", running on your own ComfyUI."}</p>
           </div>
           <span className={`studioStatus ${status ? (status.online ? "isOnline" : "isOffline") : ""}`}>
             <span className="studioStatusDot" />
@@ -181,11 +185,16 @@ export default function Studio() {
           </span>
         </header>
 
+        <AgentStudio />
+        <p className="policyMeta">Image prompts are processed by the configured generator{hosted ? " through NVIDIA's hosted API" : " on the operator's ComfyUI server"}. Avoid personal or sensitive information. Review generated images before publishing.</p>
+
         {offline && (
           <div className="studioOffline igFadeIn">
             <ErrorOutlineRounded />
             <span>
-              ComfyUI isn't reachable. Start it with <code>D:\ComfyUI-data\start-comfyui.bat</code>, then this page reconnects automatically.
+              {hosted
+                ? "Image generation isn't set up yet. Please try again later."
+                : <>ComfyUI isn't reachable. Start it with <code>D:\ComfyUI-data\start-comfyui.bat</code>, then this page reconnects automatically.</>}
             </span>
           </div>
         )}

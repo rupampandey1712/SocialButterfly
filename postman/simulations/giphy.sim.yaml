@@ -1,0 +1,8 @@
+simulation: giphy-local
+routing: path
+mocks:
+  - name: GIPHY search and trending
+    routeKey: giphy
+    origin:
+      - api.giphy.com
+    path: postman/mocks/giphy/config.yaml

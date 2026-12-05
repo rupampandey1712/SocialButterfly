@@ -1,11 +1,11 @@
 .admin-layout {
   min-height: 100vh;
   background:
-    radial-gradient(circle at 18% 8%, rgba(34, 211, 238, 0.18), transparent 26rem),
-    radial-gradient(circle at 82% 0%, rgba(168, 85, 247, 0.18), transparent 30rem),
+    radial-gradient(circle at 18% 8%, rgba(0, 166, 147, 0.18), transparent 26rem),
+    radial-gradient(circle at 82% 0%, rgba(227, 176, 75, 0.18), transparent 30rem),
     linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-    #08111f;
+    #061417;
   background-size: auto, auto, 34px 34px, 34px 34px, auto;
   color: #e5edf7;
   font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
@@ -19,7 +19,7 @@
 .admin-layout .bg-light-blue-500 {
   background:
     radial-gradient(circle at 20% 30%, rgba(45, 212, 191, 0.28), transparent 26rem),
-    radial-gradient(circle at 78% 0%, rgba(124, 58, 237, 0.28), transparent 26rem),
+    radial-gradient(circle at 78% 0%, rgba(14, 110, 126, 0.28), transparent 26rem),
     linear-gradient(135deg, rgba(8, 17, 31, 0.96), rgba(15, 23, 42, 0.8)) !important;
 }
 
@@ -48,11 +48,11 @@
   height: 2.75rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(103, 232, 249, 0.35);
+  border: 1px solid rgba(94, 224, 204, 0.35);
   border-radius: 1rem;
-  background: linear-gradient(135deg, #06b6d4, #7c3aed 70%, #ec4899);
+  background: linear-gradient(135deg, #00a693, #0b4f6c 70%, #c9952e);
   color: #ffffff;
-  box-shadow: 0 18px 40px rgba(6, 182, 212, 0.28);
+  box-shadow: 0 18px 40px rgba(0, 166, 147, 0.28);
 }
 
 .admin-brand-title {
@@ -99,17 +99,17 @@
 
 .admin-nav-link:hover,
 .admin-nav-link:focus {
-  border-color: rgba(103, 232, 249, 0.22);
+  border-color: rgba(94, 224, 204, 0.22);
   background: rgba(14, 165, 233, 0.1);
-  color: #e0f2fe;
+  color: #e0f7f4;
   transform: translateX(3px);
 }
 
 .admin-nav-link.active {
-  border-color: rgba(103, 232, 249, 0.34);
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.28), rgba(124, 58, 237, 0.32));
+  border-color: rgba(94, 224, 204, 0.34);
+  background: linear-gradient(135deg, rgba(0, 166, 147, 0.28), rgba(14, 110, 126, 0.32));
   color: #ffffff;
-  box-shadow: 0 16px 34px rgba(6, 182, 212, 0.16);
+  box-shadow: 0 16px 34px rgba(0, 166, 147, 0.16);
 }
 
 .admin-navbar {
@@ -130,7 +130,7 @@
 
 .admin-page-kicker {
   margin: 0 0 0.15rem;
-  color: #67e8f9;
+  color: #5ee0cc;
   font-size: 0.72rem;
   font-weight: 850;
   text-transform: uppercase;
@@ -146,7 +146,7 @@
   top: 50%;
   left: 0.9rem;
   transform: translateY(-50%);
-  color: #67e8f9;
+  color: #5ee0cc;
 }
 
 .admin-search input {
@@ -167,8 +167,8 @@
 }
 
 .admin-search input:focus {
-  border-color: rgba(103, 232, 249, 0.72);
-  box-shadow: 0 0 0 0.2rem rgba(34, 211, 238, 0.12);
+  border-color: rgba(94, 224, 204, 0.72);
+  box-shadow: 0 0 0 0.2rem rgba(0, 166, 147, 0.12);
 }
 
 .admin-header-actions {
@@ -205,10 +205,10 @@
 .admin-avatar {
   width: 2.55rem;
   height: 2.55rem;
-  border: 2px solid rgba(103, 232, 249, 0.75);
+  border: 2px solid rgba(94, 224, 204, 0.75);
   border-radius: 999px;
   object-fit: cover;
-  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.1);
+  box-shadow: 0 0 0 4px rgba(0, 166, 147, 0.1);
 }
 
 .admin-dashboard-hero {
@@ -256,7 +256,7 @@
   width: 18rem;
   height: 18rem;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.32), transparent 68%);
+  background: radial-gradient(circle, rgba(0, 166, 147, 0.32), transparent 68%);
 }
 
 .admin-command-badge {
@@ -265,10 +265,10 @@
   gap: 0.45rem;
   margin-bottom: 1.1rem;
   padding: 0.42rem 0.7rem;
-  border: 1px solid rgba(103, 232, 249, 0.28);
+  border: 1px solid rgba(94, 224, 204, 0.28);
   border-radius: 999px;
   background: rgba(8, 145, 178, 0.16);
-  color: #a5f3fc;
+  color: #a8eee3;
   font-size: 0.75rem;
   font-weight: 850;
 }
@@ -311,15 +311,15 @@
 }
 
 .admin-primary-action {
-  background: linear-gradient(135deg, #22d3ee, #7c3aed);
+  background: linear-gradient(135deg, #00796b, #0b4f6c);
   color: #ffffff;
-  box-shadow: 0 18px 36px rgba(124, 58, 237, 0.22);
+  box-shadow: 0 18px 36px rgba(14, 110, 126, 0.22);
 }
 
 .admin-secondary-action {
   border: 1px solid rgba(148, 163, 184, 0.2);
   background: rgba(15, 23, 42, 0.66);
-  color: #dbeafe;
+  color: #dff5f1;
 }
 
 .admin-command-side {
@@ -338,7 +338,7 @@
   border-radius: 999px;
   background:
     radial-gradient(circle at center, #111827 58%, transparent 60%),
-    conic-gradient(#22d3ee 0 82%, rgba(148, 163, 184, 0.18) 82% 100%);
+    conic-gradient(#00796b 0 82%, rgba(148, 163, 184, 0.18) 82% 100%);
   color: #ffffff;
 }
 
@@ -399,8 +399,8 @@
 
 .admin-card:hover,
 .admin-layout .card:hover {
-  border-color: rgba(103, 232, 249, 0.34);
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(34, 211, 238, 0.08);
+  border-color: rgba(94, 224, 204, 0.34);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(0, 166, 147, 0.08);
   transform: translateY(-3px);
 }
 
@@ -424,7 +424,7 @@
 
 .admin-card-kicker {
   margin: 0 0 0.25rem;
-  color: #67e8f9;
+  color: #5ee0cc;
   font-size: 0.7rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -440,7 +440,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 3px;
-  background: linear-gradient(90deg, #22d3ee, #7c3aed, #ec4899);
+  background: linear-gradient(90deg, #00796b, #0b4f6c, #c9952e);
 }
 
 .admin-stat-card .card-body {
@@ -507,7 +507,7 @@
 }
 
 .admin-icon-pink {
-  background: linear-gradient(135deg, #ec4899, #be185d);
+  background: linear-gradient(135deg, #c9952e, #8a6416);
 }
 
 .admin-icon-orange {
@@ -519,17 +519,17 @@
 }
 
 .admin-icon-blue {
-  background: linear-gradient(135deg, #06b6d4, #2563eb);
+  background: linear-gradient(135deg, #00a693, #2563eb);
 }
 
 .admin-table {
   margin: 0;
-  color: #dbeafe;
+  color: #dff5f1;
 }
 
 .admin-table thead th {
   border-bottom: 1px solid rgba(148, 163, 184, 0.18);
-  color: #67e8f9;
+  color: #5ee0cc;
   font-size: 0.7rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -545,7 +545,7 @@
 }
 
 .admin-table tbody tr:hover {
-  background: rgba(34, 211, 238, 0.06);
+  background: rgba(0, 166, 147, 0.06);
 }
 
 .admin-progress {
@@ -556,12 +556,12 @@
 
 .admin-progress .progress-bar {
   border-radius: 999px;
-  background: linear-gradient(90deg, #22d3ee, #7c3aed, #ec4899);
+  background: linear-gradient(90deg, #00796b, #0b4f6c, #c9952e);
 }
 
 .admin-form-section-title {
   margin: 1.2rem 0 1rem;
-  color: #67e8f9;
+  color: #5ee0cc;
   font-size: 0.76rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -581,21 +581,21 @@
 }
 
 .admin-layout .form-control:focus {
-  border-color: #22d3ee;
+  border-color: #00796b;
   background: rgba(2, 6, 23, 0.42);
   color: #ffffff;
-  box-shadow: 0 0 0 0.2rem rgba(34, 211, 238, 0.12);
+  box-shadow: 0 0 0 0.2rem rgba(0, 166, 147, 0.12);
 }
 
 .admin-layout .btn-outline-secondary,
 .admin-layout .btn-outline-primary {
-  border-color: rgba(103, 232, 249, 0.42);
+  border-color: rgba(94, 224, 204, 0.42);
   color: #cffafe;
 }
 
 .admin-layout .btn-outline-secondary:hover,
 .admin-layout .btn-outline-primary:hover {
-  background: rgba(34, 211, 238, 0.12);
+  background: rgba(0, 166, 147, 0.12);
   color: #ffffff;
 }
 
@@ -611,7 +611,7 @@
   border: 5px solid rgba(15, 23, 42, 0.88);
   border-radius: 999px;
   object-fit: cover;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(103, 232, 249, 0.26);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(94, 224, 204, 0.26);
 }
 
 .admin-map-card {
@@ -635,7 +635,7 @@
   border-radius: 0;
   box-shadow: none;
   background: transparent;
-  color: #dbeafe;
+  color: #dff5f1;
   font-family: inherit;
   line-height: 1.25;
 }
@@ -648,7 +648,7 @@
 .admin-calendar-card .react-calendar__navigation button {
   min-width: 2.75rem;
   border-radius: 0.75rem;
-  color: #67e8f9;
+  color: #5ee0cc;
   font-size: 1rem;
   font-weight: 900;
 }
@@ -657,12 +657,12 @@
 .admin-calendar-card .react-calendar__navigation button:enabled:focus,
 .admin-calendar-card .react-calendar__tile:enabled:hover,
 .admin-calendar-card .react-calendar__tile:enabled:focus {
-  background: rgba(34, 211, 238, 0.1);
+  background: rgba(0, 166, 147, 0.1);
   color: #ffffff;
 }
 
 .admin-calendar-card .react-calendar__month-view__weekdays {
-  color: #67e8f9;
+  color: #5ee0cc;
   font-size: 0.72rem;
   font-weight: 900;
 }
@@ -673,12 +673,12 @@
 }
 
 .admin-calendar-card .react-calendar__tile--now {
-  background: rgba(34, 211, 238, 0.13);
-  color: #67e8f9;
+  background: rgba(0, 166, 147, 0.13);
+  color: #5ee0cc;
 }
 
 .admin-calendar-card .react-calendar__tile--active {
-  background: linear-gradient(135deg, #06b6d4, #7c3aed);
+  background: linear-gradient(135deg, #00a693, #0b4f6c);
   color: #ffffff;
 }
 
@@ -690,8 +690,8 @@
   margin-top: 0.35rem;
   padding: 0.15rem 0.35rem;
   border-radius: 999px;
-  background: rgba(34, 211, 238, 0.14);
-  color: #a5f3fc;
+  background: rgba(0, 166, 147, 0.14);
+  color: #a8eee3;
   font-size: 0.68rem;
   font-weight: 800;
 }
@@ -703,7 +703,7 @@
 }
 
 .admin-footer a {
-  color: #a5f3fc !important;
+  color: #a8eee3 !important;
 }
 
 @media (max-width: 1023px) {
@@ -784,3 +784,14 @@
     padding: 0.35rem;
   }
 }
+
+
+/* The fixed 16rem sidebar needs a matching content offset; the utility class alone resolved to 0. */
+@media (min-width: 768px) {
+  .admin-layout > .md\:ml-64 { margin-left: 16rem; }
+}
+
+/* Two-factor setup required before admin tools (AdminMfaSetup). */
+.adminMfaSetup { max-width: 640px; margin: 48px auto; padding: 0 16px; }
+.adminMfaSetup h1 { display: flex; align-items: center; gap: 10px; font-size: 22px; margin: 0 0 8px; }
+.adminMfaSetup > .igButton { margin-top: 8px; }

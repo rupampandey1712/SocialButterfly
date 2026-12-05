@@ -35,15 +35,15 @@
   padding: 3px;
   border: 0;
   border-radius: 50%;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   background-size: 200% 200%;
   cursor: pointer;
-  transition: transform 260ms var(--ig-ease-spring);
+  transition: transform 260ms var(--sb-ease-spring);
 }
 
 .storyRing.isSeen {
   padding: 2px;
-  background: var(--ig-border);
+  background: var(--sb-border);
 }
 
 .storyRing.isSeen .igAvatar {
@@ -61,12 +61,12 @@
   width: 22px;
   height: 22px;
   padding: 0;
-  border: 2px solid var(--ig-surface);
+  border: 2px solid var(--sb-surface);
   border-radius: 50%;
-  background: var(--ig-blue);
+  background: var(--brand-primary);
   color: #fff;
   cursor: pointer;
-  transition: transform 200ms var(--ig-ease-spring);
+  transition: transform 200ms var(--sb-ease-spring);
 }
 
 .storyAddBadge:hover { transform: scale(1.15) rotate(90deg); }
@@ -76,19 +76,19 @@
   display: flex;
   align-items: center;
   padding: 0 8px 18px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 13px;
   white-space: nowrap;
 }
 
 .storyRing.isOwn {
-  background: var(--ig-border);
+  background: var(--sb-border);
 }
 
 .storyRing .igAvatar {
   width: 60px;
   height: 60px;
-  border: 3px solid var(--ig-surface);
+  border: 3px solid var(--sb-surface);
 }
 
 .story:hover .storyRing {
@@ -106,7 +106,7 @@
 .storyName {
   max-width: 70px;
   overflow: hidden;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -126,7 +126,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--ig-surface);
+  background: var(--sb-surface);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   cursor: pointer;
   animation: fadeIn 200ms ease both;
@@ -138,7 +138,7 @@
 .storiesArrow.right { right: 0; }
 
 @media (max-width: 767px) {
-  .stories { margin: 0 -12px 12px; border-bottom: 1px solid var(--ig-border-soft); }
+  .stories { margin: 0 -12px 12px; border-bottom: 1px solid var(--sb-border-soft); }
   .storiesRail { padding: 8px 12px 12px; }
   .storiesArrow { display: none; }
 }

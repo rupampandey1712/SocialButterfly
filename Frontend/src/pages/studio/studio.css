@@ -22,7 +22,7 @@
 
 .studioHeader p {
   margin: 2px 0 0;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
 }
 
@@ -30,7 +30,7 @@
   display: flex;
   padding: 12px;
   border-radius: 16px;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   background-size: 200% 200%;
   color: #fff;
   animation: ringSpin 6s linear infinite;
@@ -45,13 +45,13 @@
   margin-left: auto;
   padding: 8px 14px;
   border-radius: 999px;
-  background: var(--ig-elevated);
+  background: var(--sb-elevated);
   font-size: 13px;
   font-weight: 600;
 }
 
 .studioStatus small {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-weight: 500;
 }
 
@@ -59,7 +59,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--ig-muted);
+  background: var(--sb-muted);
 }
 
 .studioStatus.isOnline .studioStatusDot {
@@ -83,7 +83,7 @@
   padding: 12px 16px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--social-danger) 10%, transparent);
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 14px;
 }
 
@@ -92,8 +92,8 @@
 .studioOffline code {
   padding: 1px 6px;
   border-radius: 6px;
-  background: var(--ig-elevated);
-  color: var(--ig-text);
+  background: var(--sb-elevated);
+  color: var(--sb-text);
   font-size: 12px;
 }
 
@@ -113,9 +113,9 @@
   flex-direction: column;
   gap: 10px;
   padding: 20px;
-  border: 1px solid var(--ig-border-soft);
+  border: 1px solid var(--sb-border-soft);
   border-radius: 20px;
-  background: var(--ig-surface);
+  background: var(--sb-surface);
 }
 
 .studioLabel {
@@ -134,12 +134,12 @@
   padding: 4px 10px;
   border: 0;
   border-radius: 999px;
-  background: var(--ig-elevated);
-  color: var(--ig-text);
+  background: var(--sb-elevated);
+  color: var(--sb-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 200ms var(--ig-ease-spring);
+  transition: transform 200ms var(--sb-ease-spring);
 }
 
 .studioSurprise:hover { transform: rotate(-4deg) scale(1.05); }
@@ -152,11 +152,11 @@
   width: 100%;
   min-height: 130px;
   padding: 12px 12px 26px;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 14px;
   outline: 0;
-  background: var(--ig-input-bg);
-  color: var(--ig-text);
+  background: var(--sb-input-bg);
+  color: var(--sb-text);
   font-size: 15px;
   line-height: 1.45;
   resize: vertical;
@@ -164,15 +164,15 @@
 }
 
 .studioPromptWrap textarea:focus {
-  border-color: #962fbf;
-  box-shadow: 0 0 0 3px color-mix(in srgb, #962fbf 18%, transparent);
+  border-color: #0e6e7e;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #0e6e7e 18%, transparent);
 }
 
 .studioCount {
   position: absolute;
   right: 12px;
   bottom: 8px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 11px;
 }
 
@@ -187,22 +187,22 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border: 1.5px solid var(--ig-border-soft);
+  border: 1.5px solid var(--sb-border-soft);
   border-radius: 12px;
   background: none;
-  color: var(--ig-text);
+  color: var(--sb-text);
   font-size: 13px;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-  transition: border-color 160ms ease, transform 200ms var(--ig-ease-spring), background 160ms ease;
+  transition: border-color 160ms ease, transform 200ms var(--sb-ease-spring), background 160ms ease;
 }
 
 .studioStyle:hover { transform: translateY(-2px); }
 
 .studioStyle.isActive {
-  border-color: #962fbf;
-  background: color-mix(in srgb, #962fbf 8%, transparent);
+  border-color: #0e6e7e;
+  background: color-mix(in srgb, #0e6e7e 8%, transparent);
 }
 
 .studioStyleSwatch {
@@ -210,7 +210,7 @@
   width: 22px;
   height: 22px;
   border-radius: 7px;
-  background: var(--ig-elevated);
+  background: var(--sb-elevated);
 }
 
 .style-photo .studioStyleSwatch { background: linear-gradient(135deg, #c9a66b, #5b4636); }
@@ -233,10 +233,10 @@
   align-items: center;
   gap: 2px;
   padding: 8px 4px;
-  border: 1.5px solid var(--ig-border-soft);
+  border: 1.5px solid var(--sb-border-soft);
   border-radius: 12px;
   background: none;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -244,8 +244,8 @@
 }
 
 .studioAspects button.isActive {
-  border-color: var(--ig-text);
-  color: var(--ig-text);
+  border-color: var(--sb-text);
+  color: var(--sb-text);
 }
 
 .studioGenerate {
@@ -259,20 +259,20 @@
   overflow: hidden;
   border: 0;
   border-radius: 14px;
-  background: var(--ig-gradient);
+  background: var(--sb-gradient);
   background-size: 200% 200%;
   color: #fff;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(150, 47, 191, 0.3);
+  box-shadow: 0 10px 24px rgba(14, 110, 126, 0.3);
   animation: ringSpin 5s linear infinite;
-  transition: transform 200ms var(--ig-ease-spring), opacity 160ms ease, box-shadow 200ms ease;
+  transition: transform 200ms var(--sb-ease-spring), opacity 160ms ease, box-shadow 200ms ease;
 }
 
 .studioGenerate:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(150, 47, 191, 0.4);
+  box-shadow: 0 14px 30px rgba(14, 110, 126, 0.4);
 }
 
 .studioGenerate:active:not(:disabled) { transform: scale(0.98); }
@@ -299,7 +299,7 @@
 }
 
 .studioHint {
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
   text-align: center;
 }
@@ -319,8 +319,8 @@
   margin: 0 auto;
   overflow: hidden;
   border-radius: 22px;
-  background: var(--ig-elevated);
-  transition: aspect-ratio 400ms var(--ig-ease);
+  background: var(--sb-elevated);
+  transition: aspect-ratio 400ms var(--sb-ease);
 }
 
 .studioEmpty {
@@ -331,7 +331,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
 }
 
 .studioEmpty svg {
@@ -363,9 +363,9 @@
   animation: dreamDrift 9s ease-in-out infinite alternate;
 }
 
-.dreamA { top: -15%; left: -10%; background: #fa7e1e; }
-.dreamB { right: -15%; bottom: -10%; background: #962fbf; animation-duration: 11s; animation-delay: -3s; }
-.dreamC { top: 30%; left: 25%; background: #4f5bd5; animation-duration: 13s; animation-delay: -6s; }
+.dreamA { top: -15%; left: -10%; background: #00a693; }
+.dreamB { right: -15%; bottom: -10%; background: #0e6e7e; animation-duration: 11s; animation-delay: -3s; }
+.dreamC { top: 30%; left: 25%; background: #0b4f6c; animation-duration: 13s; animation-delay: -6s; }
 
 @keyframes dreamDrift {
   0% { transform: translate(0, 0) scale(1); }
@@ -429,7 +429,7 @@
   opacity: 0;
   filter: blur(24px) saturate(1.4);
   transform: scale(1.08);
-  transition: opacity 500ms ease, filter 1.2s var(--ig-ease), transform 1.4s var(--ig-ease);
+  transition: opacity 500ms ease, filter 1.2s var(--sb-ease), transform 1.4s var(--sb-ease);
 }
 
 .studioImage.isRevealed {
@@ -471,7 +471,7 @@
 
 .studioUsedPrompt {
   margin: 0;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 14px;
   font-style: italic;
 }
@@ -485,15 +485,15 @@
   flex: 1;
   min-width: 0;
   padding: 10px 14px;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--sb-border);
   border-radius: 12px;
   outline: 0;
-  background: var(--ig-input-bg);
-  color: var(--ig-text);
+  background: var(--sb-input-bg);
+  color: var(--sb-text);
   font-size: 14px;
 }
 
-.studioShareRow input:focus { border-color: var(--ig-muted); }
+.studioShareRow input:focus { border-color: var(--sb-muted); }
 
 .studioShareRow .igButton,
 .studioSecondary .igButton {
@@ -510,7 +510,7 @@
 
 .studioSeed {
   margin-left: auto;
-  color: var(--ig-muted);
+  color: var(--sb-muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -540,13 +540,13 @@
   overflow: hidden;
   border: 2px solid transparent;
   border-radius: 14px;
-  background: var(--ig-elevated);
+  background: var(--sb-elevated);
   cursor: pointer;
-  transition: transform 260ms var(--ig-ease-spring), border-color 160ms ease;
+  transition: transform 260ms var(--sb-ease-spring), border-color 160ms ease;
 }
 
 .studioThumb:hover { transform: translateY(-3px) scale(1.02); }
-.studioThumb.isActive { border-color: #962fbf; }
+.studioThumb.isActive { border-color: #0e6e7e; }
 
 .studioThumb img {
   width: 100%;
@@ -560,11 +560,11 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #2a1342, #4f5bd5);
+  background: linear-gradient(135deg, #2a1342, #0b4f6c);
   color: #fff;
 }
 
-.studioThumbState.isFailed { background: var(--ig-elevated); color: var(--social-danger); }
+.studioThumbState.isFailed { background: var(--sb-elevated); color: var(--social-danger); }
 .studioThumbState .studioSpinner { margin: 0; }
 
 .studioThumbMeta {

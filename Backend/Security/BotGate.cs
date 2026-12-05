@@ -24,16 +24,16 @@ namespace SocialMediaWeb.Security
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
         /// <summary>Returns a 428 result when a (valid) proof-of-work is required; otherwise null.</summary>
-        public ActionResult? Check(HttpContext context, string scope, string? accountKey)
+        public async Task<ActionResult?> CheckAsync(HttpContext context, string scope, string? accountKey)
         {
-            var difficulty = _defense.RequiredDifficulty(ClientIp(context), accountKey);
+            var difficulty = await _defense.RequiredDifficultyAsync(ClientIp(context), accountKey);
             if (difficulty == 0)
             {
                 return null;
             }
 
             var proof = context.Request.Headers[ProofOfWork.HeaderName].ToString();
-            if (_pow.Verify(proof, difficulty, scope))
+            if (await _pow.VerifyAsync(proof, difficulty, scope))
             {
                 return null;
             }
@@ -52,14 +52,14 @@ namespace SocialMediaWeb.Security
         /// Honeypot: real users never see or fill the hidden "website" field. Bots that
         /// auto-fill every input get flagged (and receive a normal-looking failure).
         /// </summary>
-        public bool IsHoneypotTripped(HttpContext context, string? honeypotValue)
+        public async Task<bool> IsHoneypotTrippedAsync(HttpContext context, string? honeypotValue)
         {
             if (string.IsNullOrEmpty(honeypotValue))
             {
                 return false;
             }
 
-            _defense.FlagBot(ClientIp(context));
+            await _defense.FlagBotAsync(ClientIp(context));
             return true;
         }
     }

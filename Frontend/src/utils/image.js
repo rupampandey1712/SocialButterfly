@@ -1,4 +1,4 @@
-export const DEFAULT_AVATAR = "/assets/person/1.jpeg";
+export const DEFAULT_AVATAR = "/brand/avatar.svg";
 
 /**
  * Resolves an image URL so it is accessible from the browser.

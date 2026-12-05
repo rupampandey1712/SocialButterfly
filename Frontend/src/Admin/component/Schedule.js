@@ -14,7 +14,7 @@ function Schedule() {
  
   const fetchPosts = async () => {
     try {
-      const response = await axios.get(`https://localhost:7151/api/Admin/PostByDate`);
+      const response = await axios.get(`/api/Admin/PostByDate`);
       const posts = response.data;
       const formattedEvents = posts.map((post) => ({
         title: `${post.name}`,

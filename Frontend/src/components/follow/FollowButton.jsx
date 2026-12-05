@@ -7,7 +7,7 @@ import { DEFAULT_AVATAR, getPublicImageUrl } from "../../utils/image";
 import "./follow.css";
 
 /**
- * Follow / Following / Follow back. Unfollowing asks for confirmation, like Instagram.
+ * Follow / Following / Follow back. Unfollowing asks for confirmation.
  * `onChange(isFollowing, followersCount)` lets parents update counts.
  */
 export default function FollowButton({ user, isFollowing, followsYou, onChange, size = "regular", variant = "button" }) {

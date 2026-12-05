@@ -19,9 +19,9 @@ namespace SocialMediaWeb.Security
                 "script-src 'self' https://maps.googleapis.com",
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                 "font-src 'self' data: https://fonts.gstatic.com",
-                $"img-src 'self' data: blob: {blobOrigin} https://*.googleapis.com https://*.gstatic.com",
+                $"img-src 'self' data: blob: {blobOrigin} https://*.giphy.com https://*.googleapis.com https://*.gstatic.com",
                 $"media-src 'self' blob: {blobOrigin}",
-                "connect-src 'self' https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com https://maps.googleapis.com",
+                "connect-src 'self' https://api.giphy.com https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com https://maps.googleapis.com",
                 "object-src 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",
@@ -40,7 +40,9 @@ namespace SocialMediaWeb.Security
                 headers["Cross-Origin-Opener-Policy"] = "same-origin";
                 headers["Content-Security-Policy"] = context.Request.Path.StartsWithSegments("/api")
                     ? "default-src 'none'; frame-ancestors 'none'"
-                    : _pageCsp;
+                    : _pageCsp + (context.Request.IsHttps ? "; upgrade-insecure-requests" : "");
+                if (context.Request.Path.StartsWithSegments("/api") && !context.Request.Path.StartsWithSegments("/api/PublicMedia"))
+                    headers.CacheControl = "private, no-store";
                 return Task.CompletedTask;
             });
 
@@ -48,8 +50,8 @@ namespace SocialMediaWeb.Security
         }
 
         private static string BlobOrigin(string? publicBaseUrl) =>
-            Uri.TryCreate(publicBaseUrl, UriKind.Absolute, out var uri)
+            Uri.TryCreate(publicBaseUrl, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https"
                 ? uri.GetLeftPart(UriPartial.Authority)
-                : "http://localhost:10000";
+                : "";
     }
 }

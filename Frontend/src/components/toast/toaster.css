@@ -18,7 +18,7 @@
   color: #fff;
   font-size: 14px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  animation: toastIn 260ms var(--ig-ease-spring) both, toastOut 260ms ease 2.5s forwards;
+  animation: toastIn 260ms var(--sb-ease-spring) both, toastOut 260ms ease 2.5s forwards;
 }
 
 @keyframes toastIn {

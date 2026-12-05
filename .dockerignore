@@ -14,6 +14,11 @@ README.md
 
 Backend/tests/
 
+# Legacy local test uploads of unverified ownership (anime key visual, web images, a downloaded
+# video, personal photos). Real uploads live in Blob Storage, so never ship these in an image.
+Backend/wwwroot/Images/
+Backend/wwwroot/posts/
+
 # Local Azurite blob data and local-only notes
 storage/
 TEST_ACCOUNTS.local.md

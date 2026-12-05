@@ -22,16 +22,4 @@ public class AdminServiceTests
         Assert.Equal("Regular", users[0].Name);
     }
 
-    [Fact]
-    public async Task UpdateIsUserDelete_WithExistingUser_UpdatesFlag()
-    {
-        await using var context = TestDbContextFactory.Create();
-        context.Users.Add(new User { Id = 1, IsDeleted = false });
-        await context.SaveChangesAsync();
-        var service = new AdminService(context);
-
-        await service.UpdateIsUserDelete(1, new UpdateUserFlag { IsDeleted = true });
-
-        Assert.True(context.Users.Single().IsDeleted);
-    }
 }

@@ -12,6 +12,9 @@ public sealed class ChatServiceTests
     {
         await using var context = TestDbContextFactory.Create();
         SeedUsers(context);
+        // Friends message freely; non-friends start a message request (see MessageRequestTests).
+        context.Friends.Add(new Friend { SenderId = 1, ReceiverId = 2, IsAccepted = true });
+        await context.SaveChangesAsync();
         var bus = new FakeServiceBusService();
         var service = new ChatService(context, bus, new ChatMessageStore(context));
         var messageId = Guid.NewGuid();

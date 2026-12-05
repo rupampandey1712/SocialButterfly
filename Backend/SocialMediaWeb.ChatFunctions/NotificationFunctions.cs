@@ -7,7 +7,7 @@ using System.Text.Json;
 namespace SocialMediaWeb.ChatFunctions;
 
 /// <summary>
-/// Consumes Instagram-style activity events (likes, comments, new posts, friend
+/// Consumes activity events (likes, comments, new posts, friend
 /// requests) and fans them out into per-recipient notification rows. A thrown
 /// exception abandons the message, so Service Bus retries up to MaxDeliveryCount
 /// before dead-lettering; <see cref="INotificationStore"/> makes retries idempotent.

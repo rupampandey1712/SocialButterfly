@@ -4,7 +4,7 @@ namespace SocialMediaWeb.Models
 {
     /// <summary>
     /// One-time code for verifying an email/phone, passwordless login or password reset.
-    /// Only a SHA-256 hash of the code is stored.
+    /// Only a server-keyed HMAC-SHA256 digest of the code is stored.
     /// </summary>
     public class VerificationCode
     {
@@ -32,12 +32,14 @@ namespace SocialMediaWeb.Models
         [MaxLength(64)]
         public string CodeHash { get; set; } = string.Empty;
 
+        [ConcurrencyCheck]
         public int Attempts { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime ExpiresAt { get; set; }
 
+        [ConcurrencyCheck]
         public DateTime? ConsumedAt { get; set; }
     }
 }

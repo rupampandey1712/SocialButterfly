@@ -8,7 +8,7 @@ import { fetchStoryFeed, STORIES_CHANGED_EVENT } from "../../utils/stories";
 import "./stories.css";
 
 /**
- * Instagram stories tray: your story first, then unseen stories (gradient ring),
+ * Stories tray: your story first, then unseen stories (gradient ring),
  * then seen ones (grey ring). Tapping opens the full-screen viewer.
  */
 export default function Stories() {
