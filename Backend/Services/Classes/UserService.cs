@@ -329,13 +329,14 @@ namespace SocialMediaWeb.Services.Classes
                     ?? throw new ArgumentException("Enter a valid email address.");
                 if (email == null && user.EmailConfirmationRequired)
                     throw new ArgumentException("An email address is required for this account.");
-                if (email != user.Email)
+                if (email != IdentityRules.NormalizeEmail(user.Email))
                 {
-                    if (email != null && await _context.Users.AnyAsync(u => u.Id != userId && u.Email != null && u.Email.ToLower() == email))
-                    {
-                        throw new InvalidOperationException("Another account is using the same email.");
-                    }
-                    user.Email = email;
+                    // A new address is only applied after its owner enters the code sent to it
+                    // (POST me/email, then me/email/confirm). Saving an unproven address here would let
+                    // someone hold another person's email (see ExternalLoginService.SignInAsync).
+                    if (email != null)
+                        throw new InvalidOperationException("Confirm your new email with the code we send to it.");
+                    user.Email = null;
                     user.EmailConfirmed = false;
                 }
             }
@@ -449,18 +450,11 @@ namespace SocialMediaWeb.Services.Classes
                 throw new ArgumentException("Birthday changes require an age-verification review. Contact the privacy contact in Business details.");
             if (!string.IsNullOrWhiteSpace(userUpdateDto.Email))
             {
-                // Same rules as Settings: valid, unique, and re-verified when it changes.
+                // Same rule as Settings: a new address must be confirmed with a code first.
                 var email = IdentityRules.NormalizeEmail(userUpdateDto.Email)
                     ?? throw new ArgumentException("Enter a valid email address.");
-                if (email != user.Email)
-                {
-                    if (await _context.Users.AnyAsync(u => u.Id != user.Id && u.Email != null && u.Email.ToLower() == email))
-                    {
-                        throw new InvalidOperationException("Another account is using the same email.");
-                    }
-                    user.Email = email;
-                    user.EmailConfirmed = false;
-                }
+                if (email != IdentityRules.NormalizeEmail(user.Email))
+                    throw new InvalidOperationException("Confirm your new email with the code we send to it.");
             }
             user.Information = userUpdateDto.Information ?? user.Information;
 

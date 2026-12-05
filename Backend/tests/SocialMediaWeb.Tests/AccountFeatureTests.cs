@@ -200,9 +200,50 @@ public class AccountFeatureTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => users.UpdateUserAsync(new UserUpdateDto { Id = 2, Email = "Victim@Test.com" }));
         await Assert.ThrowsAsync<ArgumentException>(() => users.UpdateUserAsync(new UserUpdateDto { Id = 2, Email = "not-an-email" }));
 
-        var updated = await users.UpdateUserAsync(new UserUpdateDto { Id = 2, Email = "new@test.com" });
-        Assert.Equal("new@test.com", updated.Email);
-        Assert.False(updated.EmailConfirmed);
+        // A new address is never saved unproven; it goes through the email-change code instead.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => users.UpdateUserAsync(new UserUpdateDto { Id = 2, Email = "new@test.com" }));
+        var attacker = context.Users.Single(u => u.Id == 2);
+        Assert.Equal("attacker@test.com", attacker.Email);
+        Assert.True(attacker.EmailConfirmed);
+    }
+
+    [Fact]
+    public async Task EmailChange_OnlyAppliesTheNewAddress_AfterItsCodeIsConfirmed()
+    {
+        await using var context = TestDbContextFactory.Create();
+        context.Users.AddRange(
+            new User { Id = 1, Username = "taken", Email = "taken@test.com", EmailConfirmed = true },
+            new User { Id = 2, Username = "ava", Email = "ava@test.com", EmailConfirmed = true, EmailConfirmationRequired = true });
+        await context.SaveChangesAsync();
+        var users = CreateUserService(context);
+        var bus = new RecordingServiceBus();
+        var verification = CreateVerificationService(context, users, bus);
+
+        // Settings can't set an address directly any more.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => users.UpdateSettingsAsync(2, new UpdateSettingsDto { Email = "victim@test.com" }));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => verification.StartEmailChangeAsync(2, "Taken@Test.com"));
+        await Assert.ThrowsAsync<ArgumentException>(() => verification.StartEmailChangeAsync(2, "not-an-email"));
+
+        var sent = await verification.StartEmailChangeAsync(2, "New@Test.com");
+        Assert.Null(sent.DevCode); // the code only goes to the new inbox
+        var message = Assert.IsType<VerificationCodeMessage>(Assert.Single(bus.Messages).Message);
+        Assert.Equal("new@test.com", message.Target);
+        Assert.Equal(VerificationPurposes.ChangeEmail, message.Purpose);
+        var account = context.Users.Single(u => u.Id == 2);
+        Assert.Equal("ava@test.com", account.Email); // unchanged until confirmed
+        Assert.True(account.EmailConfirmed);
+
+        // The change code can't be redeemed through the public endpoints, or by another member.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => verification.ConfirmCodeAsync(new ConfirmCodeRequestDto { Target = "new@test.com", Purpose = VerificationPurposes.Verify, Code = message.Code }));
+        await Assert.ThrowsAsync<ArgumentException>(() => verification.ConfirmCodeAsync(new ConfirmCodeRequestDto { Target = "new@test.com", Purpose = VerificationPurposes.ChangeEmail, Code = message.Code }));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => verification.ConfirmEmailChangeAsync(1, "new@test.com", message.Code));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => verification.ConfirmEmailChangeAsync(2, "new@test.com", message.Code == "000000" ? "111111" : "000000"));
+        Assert.Equal("ava@test.com", account.Email);
+
+        await verification.ConfirmEmailChangeAsync(2, "new@test.com", message.Code);
+        Assert.Equal("new@test.com", account.Email);
+        Assert.True(account.EmailConfirmed);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => verification.ConfirmEmailChangeAsync(2, "new@test.com", message.Code)); // single use
     }
 
     [Theory]

@@ -299,6 +299,50 @@ namespace SocialMediaWeb.Controllers
             }
         }
 
+        /// <summary>Starts an email change: sends a code to the new address. The account keeps its current email until the code is confirmed.</summary>
+        [HttpPost("me/email")]
+        [EnableRateLimiting("codes")]
+        public async Task<ActionResult<SendCodeResponseDto>> StartEmailChange([FromBody] EmailChangeRequestDto request)
+        {
+            try
+            {
+                return Ok(await _verification.StartEmailChangeAsync(User.RequireUserId(), request.Email));
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        /// <summary>Confirms the code sent to the new address; only then does it become the account's email.</summary>
+        [HttpPost("me/email/confirm")]
+        [EnableRateLimiting("codes")]
+        public async Task<ActionResult<UserSettingsDto>> ConfirmEmailChange([FromBody] EmailChangeRequestDto request)
+        {
+            var userId = User.RequireUserId();
+            try
+            {
+                await _verification.ConfirmEmailChangeAsync(userId, request.Email, request.Code);
+                return Ok(await _userService.GetSettingsAsync(userId));
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(StatusCodes.Status401Unauthorized, ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
         [EnableRateLimiting("auth")]
         [HttpPut("me/password")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)

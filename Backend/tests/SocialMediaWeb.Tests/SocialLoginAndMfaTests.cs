@@ -204,16 +204,35 @@ public sealed class ExternalLoginServiceTests
     {
         await using var db = TestDbContextFactory.Create();
         // An attacker registered the victim's address but never confirmed it.
-        db.Users.Add(new User { Id = 1, Email = "victim@example.com", EmailConfirmationRequired = true, EmailConfirmed = false, PasswordHash = "attacker", SessionVersion = 2 });
+        // They also prepared other ways back in: a GitHub link, their phone, two-factor and a pending login code.
+        db.Users.Add(new User
+        {
+            Id = 1, Email = "victim@example.com", EmailConfirmationRequired = true, EmailConfirmed = false, PasswordHash = "attacker", SessionVersion = 2,
+            PhoneNumber = "+14155550100", PhoneConfirmed = true, MfaEnabled = true, MfaEnabledAt = DateTime.UtcNow, TotpSecretProtected = "secret", TotpLastUsedStep = 5
+        });
+        db.ExternalLogins.Add(new ExternalLogin { UserId = 1, Provider = ExternalAuth.GitHub, ProviderKey = "attacker-gh", Email = "attacker@example.com" });
+        db.MfaRecoveryCodes.Add(new MfaRecoveryCode { UserId = 1, CodeHash = "hash" });
+        db.VerificationCodes.Add(new VerificationCode { UserId = 1, Target = "+14155550100", Channel = VerificationChannels.Sms, Purpose = VerificationPurposes.Login, CodeHash = "x", CreatedAt = DateTime.UtcNow, ExpiresAt = DateTime.UtcNow.AddMinutes(10) });
         await db.SaveChangesAsync();
+        var service = new ExternalLoginService(db);
 
-        var outcome = await new ExternalLoginService(db).SignInAsync(Google("victim@example.com"));
+        var outcome = await service.SignInAsync(Google("victim@example.com"));
 
         var account = db.Users.Single();
         Assert.Equal(ExternalOutcomeKind.SignIn, outcome.Kind);
         Assert.Null(account.PasswordHash);
         Assert.True(account.EmailConfirmed);
         Assert.Equal(3, account.SessionVersion);
+        Assert.Equal(ExternalAuth.Google, Assert.Single(db.ExternalLogins).Provider);
+        Assert.Null(account.PhoneNumber);
+        Assert.False(account.PhoneConfirmed);
+        Assert.False(account.MfaEnabled);
+        Assert.Null(account.TotpSecretProtected);
+        Assert.Empty(db.MfaRecoveryCodes);
+        Assert.All(db.VerificationCodes, c => Assert.NotNull(c.ConsumedAt));
+        // The attacker's GitHub identity no longer leads into the account.
+        Assert.Equal(ExternalOutcomeKind.SignUpRequired,
+            (await service.SignInAsync(new ExternalIdentity(ExternalAuth.GitHub, "attacker-gh", "attacker@example.com", true, "x"))).Kind);
     }
 
     [Fact]

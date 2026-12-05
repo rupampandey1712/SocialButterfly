@@ -86,6 +86,61 @@ namespace SocialMediaWeb.Services.Classes
             if (channel != VerificationChannels.Email && purpose != VerificationPurposes.Verify && user.EmailConfirmationRequired && !user.EmailConfirmed)
                 throw new InvalidOperationException("Confirm your email before using phone sign-in or password reset.");
 
+            return await IssueCodeAsync(user, target, channel, purpose);
+        }
+
+        public async Task<SendCodeResponseDto> StartEmailChangeAsync(int userId, string? newEmail)
+        {
+            var email = IdentityRules.NormalizeEmail(newEmail) ?? throw new ArgumentException("Enter a valid email address.");
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId && !u.IsDeleted)
+                ?? throw new KeyNotFoundException("Account not found.");
+            if (string.Equals(IdentityRules.NormalizeEmail(user.Email), email, StringComparison.Ordinal))
+                throw new InvalidOperationException("This is already your email address.");
+            await EnsureEmailAvailableAsync(userId, email);
+            return await IssueCodeAsync(user, email, VerificationChannels.Email, VerificationPurposes.ChangeEmail);
+        }
+
+        public async Task ConfirmEmailChangeAsync(int userId, string? newEmail, string? code)
+        {
+            var email = IdentityRules.NormalizeEmail(newEmail) ?? throw new ArgumentException("Enter a valid email address.");
+            var value = (code ?? string.Empty).Trim();
+            var now = DateTime.UtcNow;
+            var entry = await _context.VerificationCodes
+                .Include(c => c.User)
+                .Where(c => c.UserId == userId && c.Target == email && c.Purpose == VerificationPurposes.ChangeEmail && c.ConsumedAt == null)
+                .OrderByDescending(c => c.CreatedAt)
+                .FirstOrDefaultAsync();
+            if (entry == null || entry.ExpiresAt <= now || entry.User == null || entry.User.IsDeleted)
+                throw new InvalidOperationException("That code has expired. Request a new one.");
+            if (entry.Attempts >= MaximumAttempts)
+                throw new InvalidOperationException("Too many incorrect attempts. Request a new code.");
+            if (value.Length != 6 || !CryptographicOperations.FixedTimeEquals(
+                    Encoding.ASCII.GetBytes(entry.CodeHash), Encoding.ASCII.GetBytes(Hash(email, value))))
+            {
+                entry.Attempts++;
+                await SaveRedemptionAsync();
+                throw new UnauthorizedAccessException("That code isn't valid. Check it and try again.");
+            }
+
+            // Someone may have taken the address while the code was in flight.
+            await EnsureEmailAvailableAsync(userId, email);
+            entry.ConsumedAt = now;
+            // The address only becomes the account's email once its owner proved access to it, so an
+            // account can never hold an address it doesn't control (see ExternalLoginService).
+            entry.User.Email = email;
+            entry.User.EmailConfirmed = true;
+            await SaveRedemptionAsync();
+        }
+
+        private async Task EnsureEmailAvailableAsync(int userId, string email)
+        {
+            if (await _context.Users.AnyAsync(u => u.Id != userId && u.Email != null && u.Email.ToLower() == email))
+                throw new InvalidOperationException("Another account is using the same email.");
+        }
+
+        /// <summary>Rate-limits, stores (hashed) and queues a code for <paramref name="target"/>.</summary>
+        private async Task<SendCodeResponseDto> IssueCodeAsync(SocialMediaWeb.Models.User user, string target, string channel, string purpose)
+        {
             var now = DateTime.UtcNow;
             var recent = await _context.VerificationCodes
                 .Where(c => c.Target == target && c.Purpose == purpose && c.CreatedAt > now.AddHours(-1))

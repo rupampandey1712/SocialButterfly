@@ -21,6 +21,7 @@ public sealed class SmtpVerificationSender(IConfiguration configuration, ILogger
         {
             VerificationPurposes.Login => "Sign in to SocialButterfly",
             VerificationPurposes.Reset => "Reset your SocialButterfly password",
+            VerificationPurposes.ChangeEmail => "Confirm your new SocialButterfly email",
             "Guardian" => "Confirm your guardian email for SocialButterfly",
             _ => "Confirm your SocialButterfly email"
         };

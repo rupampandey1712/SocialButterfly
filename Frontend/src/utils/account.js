@@ -62,6 +62,18 @@ export async function updateSettings(userId, fields) {
   return response.data;
 }
 
+/** Sends a code to a new address. The account keeps its current email until confirmEmailChange succeeds. */
+export async function startEmailChange(email) {
+  const response = await axios.post(getApiUrl("/api/Account/me/email"), { email });
+  return response.data;
+}
+
+/** Confirms the code sent to the new address; returns the updated settings. */
+export async function confirmEmailChange(email, code) {
+  const response = await axios.post(getApiUrl("/api/Account/me/email/confirm"), { email, code });
+  return response.data;
+}
+
 export async function changePassword(userId, currentPassword, newPassword) {
   await axios.put(getApiUrl("/api/Account/me/password"), { currentPassword, newPassword });
 }

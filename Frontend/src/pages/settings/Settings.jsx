@@ -22,11 +22,13 @@ import {
   changePassword,
   checkAvailability,
   confirmCode,
+  confirmEmailChange,
   fetchSettings,
   isEmail,
   isPhone,
   isUsername,
   sendCode,
+  startEmailChange,
   updateSettings,
 } from "../../utils/account";
 import { getCurrentUser, updateSessionProfile } from "../../utils/session";
@@ -234,6 +236,7 @@ function AccountSection({ settings, onSave, onSettings, userId }) {
   const [email, setEmail] = useState(settings.email || "");
   const [phone, setPhone] = useState(settings.phoneNumber || "");
   const [verifying, setVerifying] = useState(null);
+  const [changingEmail, setChangingEmail] = useState(null);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -243,9 +246,16 @@ function AccountSection({ settings, onSave, onSettings, userId }) {
 
   const saveContacts = async () => {
     if (!contactDirty || !contactValid) return;
+    const emailChanged = email !== (settings.email || "");
+    const phoneChanged = phone !== (settings.phoneNumber || "");
     setIsSaving(true);
     try {
-      await onSave({ Email: email, PhoneNumber: phone }, "Contact info updated — please verify it");
+      // A new email is only applied once the code sent to it is confirmed (see the modal below).
+      if (phoneChanged || (emailChanged && !email)) {
+        await onSave({ PhoneNumber: phone, ...(emailChanged && !email ? { Email: "" } : {}) },
+          phoneChanged ? "Contact info updated — please verify it" : "Email removed");
+      }
+      if (emailChanged && email) setChangingEmail(email);
     } catch (error) {
       showToast(apiError(error, "Couldn't update your contact info"));
     } finally {
@@ -322,6 +332,22 @@ function AccountSection({ settings, onSave, onSettings, userId }) {
         <button type="submit" className="igButton settingsSubmit" disabled={!current || next.length < 8}>Change password</button>
       </form>
 
+      {changingEmail && (
+        <VerifyContactModal
+          target={changingEmail}
+          send={() => startEmailChange(changingEmail)}
+          confirm={(value) => confirmEmailChange(changingEmail, value)}
+          onClose={() => setChangingEmail(null)}
+          onVerified={(updated) => {
+            if (updated) {
+              onSettings(updated);
+              setEmail(updated.email || "");
+            }
+            showToast("Email changed");
+          }}
+        />
+      )}
+
       {verifying && (
         <VerifyContactModal
           target={verifying}
@@ -340,7 +366,7 @@ function AccountSection({ settings, onSave, onSettings, userId }) {
   );
 }
 
-function VerifyContactModal({ target, onClose, onVerified }) {
+function VerifyContactModal({ target, onClose, onVerified, send, confirm }) {
   const [sent, setSent] = useState(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -351,7 +377,7 @@ function VerifyContactModal({ target, onClose, onVerified }) {
   const request = async () => {
     setError("");
     try {
-      setSent(await sendCode(target, "Verify"));
+      setSent(await (send ? send() : sendCode(target, "Verify")));
       startTimer();
     } catch (err) {
       setError(apiError(err, "Couldn't send a code"));
@@ -372,8 +398,8 @@ function VerifyContactModal({ target, onClose, onVerified }) {
           if (value.length !== 6) return;
           setHasError(false);
           try {
-            await confirmCode(target, "Verify", value);
-            onVerified();
+            const result = await (confirm ? confirm(value) : confirmCode(target, "Verify", value));
+            onVerified(confirm ? result : undefined);
             close();
           } catch (err) {
             setHasError(true);

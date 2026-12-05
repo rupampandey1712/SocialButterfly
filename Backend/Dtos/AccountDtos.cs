@@ -6,6 +6,9 @@ namespace SocialMediaWeb.Dtos
         public const string Login = "Login";
         public const string Reset = "Reset";
 
+        /// <summary>Confirms a new address before it replaces the signed-in member's email. Never accepted by the public code endpoints.</summary>
+        public const string ChangeEmail = "ChangeEmail";
+
         public static bool IsValid(string? purpose) => purpose is Verify or Login or Reset;
     }
 
@@ -25,6 +28,14 @@ namespace SocialMediaWeb.Dtos
 
         /// <summary>Honeypot: hidden from people, so only bots fill it in.</summary>
         public string? Website { get; set; }
+    }
+
+    public class EmailChangeRequestDto
+    {
+        public string? Email { get; set; }
+
+        /// <summary>The 6-digit code sent to the new address (confirm step only).</summary>
+        public string? Code { get; set; }
     }
 
     public class SendCodeResponseDto

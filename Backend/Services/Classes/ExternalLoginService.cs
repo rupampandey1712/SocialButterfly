@@ -54,15 +54,38 @@ public sealed class ExternalLoginService
         if (!user.EmailConfirmed)
         {
             // Someone registered this address without ever proving they own it; the provider just
-            // proved the real owner. Drop that unproven password and its sessions, so a squatter who
-            // pre-registered the address can't keep a way into the owner's account.
-            user.PasswordHash = null;
-            user.EmailConfirmed = true;
-            user.SessionVersion++;
+            // proved the real owner. Remove every way in that the previous holder set up (password,
+            // other social links, phone sign-in, two-factor) and end their sessions, so a squatter
+            // who pre-registered the address can't keep a way into the owner's account.
+            await RevokeSignInMethodsAsync(user);
         }
         _context.ExternalLogins.Add(new ExternalLogin { UserId = user.Id, Provider = identity.Provider, ProviderKey = identity.ProviderKey, Email = identity.Email });
         await _context.SaveChangesAsync();
         return new(ExternalOutcomeKind.SignIn, user);
+    }
+
+    private async Task RevokeSignInMethodsAsync(User user)
+    {
+        user.PasswordHash = null;
+        user.EmailConfirmed = true;
+        user.SessionVersion++;
+
+        // A one-time login code goes to whatever number is on the account, so the number itself goes.
+        user.PhoneNumber = null;
+        user.PhoneConfirmed = false;
+
+        user.MfaEnabled = false;
+        user.MfaEnabledAt = null;
+        user.TotpSecretProtected = null;
+        user.TotpLastUsedStep = null;
+        _context.MfaRecoveryCodes.RemoveRange(await _context.MfaRecoveryCodes.Where(c => c.UserId == user.Id).ToListAsync());
+
+        _context.ExternalLogins.RemoveRange(await _context.ExternalLogins.Where(l => l.UserId == user.Id).ToListAsync());
+
+        // Outstanding one-time codes (login, reset) were sent to the previous holder's contacts.
+        var now = DateTime.UtcNow;
+        foreach (var code in await _context.VerificationCodes.Where(c => c.UserId == user.Id && c.ConsumedAt == null).ToListAsync())
+            code.ConsumedAt = now;
     }
 
     /// <summary>Connects a provider to the signed-in account (from Settings).</summary>
